@@ -1,0 +1,379 @@
+{
+  "checkedAt": "2026-10-20",
+  "pyramid": {
+    "date": "2026-01-01",
+    "provider": "Statistik Austria",
+    "source": "https://www.statistik.at/fileadmin/pages/406/Bev_2026_Alter_Geschlecht_Gebietseinheiten.ods",
+    "total": 9215956,
+    "maleTotal": 4540331,
+    "femaleTotal": 4675625,
+    "age65Plus": 1906165,
+    "age65PlusPercent": 20.7,
+    "data": [
+      {
+        "age": "0-4",
+        "male": 207975,
+        "female": 196408,
+        "malePercentTotal": 2.2566839511820587,
+        "femalePercentTotal": 2.1311733693173016
+      },
+      {
+        "age": "5-9",
+        "male": 232914,
+        "female": 220646,
+        "malePercentTotal": 2.5272907118914194,
+        "femalePercentTotal": 2.3941737569059574
+      },
+      {
+        "age": "10-14",
+        "male": 230662,
+        "female": 216227,
+        "malePercentTotal": 2.5028548313381704,
+        "femalePercentTotal": 2.346224309230643
+      },
+      {
+        "age": "15-19",
+        "male": 233875,
+        "female": 218822,
+        "malePercentTotal": 2.537718279036923,
+        "femalePercentTotal": 2.3743819957473757
+      },
+      {
+        "age": "20-24",
+        "male": 256193,
+        "female": 242344,
+        "malePercentTotal": 2.779885233827071,
+        "femalePercentTotal": 2.629613249021588
+      },
+      {
+        "age": "25-29",
+        "male": 293018,
+        "female": 276406,
+        "malePercentTotal": 3.1794639644546914,
+        "femalePercentTotal": 2.9992113677626064
+      },
+      {
+        "age": "30-34",
+        "male": 323372,
+        "female": 306561,
+        "malePercentTotal": 3.5088275161035924,
+        "femalePercentTotal": 3.3264156209079125
+      },
+      {
+        "age": "35-39",
+        "male": 324690,
+        "female": 314621,
+        "malePercentTotal": 3.5231287996600678,
+        "femalePercentTotal": 3.413872635676646
+      },
+      {
+        "age": "40-44",
+        "male": 317616,
+        "female": 315939,
+        "malePercentTotal": 3.4463706206930675,
+        "femalePercentTotal": 3.4281739192331213
+      },
+      {
+        "age": "45-49",
+        "male": 291961,
+        "female": 292959,
+        "malePercentTotal": 3.167994725669263,
+        "femalePercentTotal": 3.178823770425987
+      },
+      {
+        "age": "50-54",
+        "male": 301692,
+        "female": 312983,
+        "malePercentTotal": 3.273583337420448,
+        "femalePercentTotal": 3.3960991133204192
+      },
+      {
+        "age": "55-59",
+        "male": 345800,
+        "female": 351766,
+        "malePercentTotal": 3.7521880529811558,
+        "femalePercentTotal": 3.8169236051040176
+      },
+      {
+        "age": "60-64",
+        "male": 338122,
+        "female": 346219,
+        "malePercentTotal": 3.668876023279625,
+        "femalePercentTotal": 3.75673451565958
+      },
+      {
+        "age": "65-69",
+        "male": 270092,
+        "female": 292241,
+        "malePercentTotal": 2.9306997559450156,
+        "femalePercentTotal": 3.1710329346190456
+      },
+      {
+        "age": "70-74",
+        "male": 197385,
+        "female": 230653,
+        "malePercentTotal": 2.1417745484027915,
+        "femalePercentTotal": 2.5027571746219275
+      },
+      {
+        "age": "75-79",
+        "male": 160476,
+        "female": 202478,
+        "malePercentTotal": 1.741284355090237,
+        "femalePercentTotal": 2.197037399050082
+      },
+      {
+        "age": "80-84",
+        "male": 114150,
+        "female": 161708,
+        "malePercentTotal": 1.2386126843487535,
+        "femalePercentTotal": 1.754652474469279
+      },
+      {
+        "age": "85+",
+        "male": 100338,
+        "female": 176644,
+        "malePercentTotal": 1.0887421771544916,
+        "femalePercentTotal": 1.916719220447667
+      }
+    ]
+  },
+  "socialBenefits": {
+    "year": 2025,
+    "preliminary": true,
+    "provider": "Statistik Austria ESSOSS",
+    "source": "https://www.statistik.at/fileadmin/pages/341/2_Ausgaben_Funktionen_1990-2025v.ods",
+    "totalMillionEur": 167667,
+    "data": [
+      {
+        "key": "sickness_healthcare",
+        "millionEur": 46930,
+        "percent": 28.0
+      },
+      {
+        "key": "disability",
+        "millionEur": 8707,
+        "percent": 5.2
+      },
+      {
+        "key": "old_age",
+        "millionEur": 77343,
+        "percent": 46.1
+      },
+      {
+        "key": "survivors",
+        "millionEur": 7994,
+        "percent": 4.8
+      },
+      {
+        "key": "family_children",
+        "millionEur": 14775,
+        "percent": 8.8
+      },
+      {
+        "key": "unemployment",
+        "millionEur": 8166,
+        "percent": 4.9
+      },
+      {
+        "key": "housing_social_exclusion",
+        "millionEur": 3752,
+        "percent": 2.2
+      }
+    ],
+    "note": "Benefits only. Total social protection expenditure also includes administration and other expenditure (171762 million EUR; 33.4% GDP). Public and private interventions included; not purely government budget."
+  },
+  "macro": {
+    "source": "https://www.bmf.gv.at/dam/jcr:fbb36e43-d828-4892-9d14-027e8052f756/%C3%9CD-Bericht_2026_14-10-2026.pdf",
+    "asOf": "2026-10-14",
+    "note": "BMF report tables4-6, printed pages35-37. Values in percent of GDP except growth percent year-on-year. 2026/2027 forecasts. Independently rounded values: in 2026 expenditure 54.7 minus revenue 50.5 differs from displayed deficit 4.1 due to rounding.",
+    "data": [
+      {
+        "year": 2025,
+        "realGdpGrowth": 0.7,
+        "revenueGdp": 50.4,
+        "expenditureGdp": 54.6,
+        "balanceGdp": -4.1,
+        "grossDebtGdp": 80.7
+      },
+      {
+        "year": 2026,
+        "realGdpGrowth": 0.9,
+        "revenueGdp": 50.5,
+        "expenditureGdp": 54.7,
+        "balanceGdp": -4.1,
+        "grossDebtGdp": 82.4
+      },
+      {
+        "year": 2027,
+        "realGdpGrowth": 1.3,
+        "revenueGdp": 50.8,
+        "expenditureGdp": 54.4,
+        "balanceGdp": -3.6,
+        "grossDebtGdp": 83.2
+      }
+    ],
+    "year2026GrossDebtBillionEur": 440.3,
+    "year2026DeficitBillionEur": 22.0,
+    "nominalDeficitSource": "https://www.bmf.gv.at/presse/pressemeldungen/2026/oktober-2026/defizit.html"
+  },
+  "taxWedge": {
+    "year": 2025,
+    "type": "Single worker without children earning average national wage; % total labour cost",
+    "source": "https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/overview_d93131c3.html",
+    "data": [
+      {
+        "label": "Belgium",
+        "value": 52.5
+      },
+      {
+        "label": "Germany",
+        "value": 49.3
+      },
+      {
+        "label": "France",
+        "value": 47.2
+      },
+      {
+        "label": "Austria",
+        "value": 47.1
+      },
+      {
+        "label": "Italy",
+        "value": 45.8
+      },
+      {
+        "label": "OECD",
+        "value": 35.1
+      },
+      {
+        "label": "United States",
+        "value": 30.0
+      }
+    ]
+  },
+  "demographyForecast": {
+    "provider": "Statistik Austria",
+    "vintage": "Population forecast 2025",
+    "scenario": "main",
+    "measure": "population in annual average; 65 years and older",
+    "source": "https://www.statistik.at/statistiken/bevoelkerung-und-soziales/bevoelkerung/demographische-prognosen/bevoelkerungsprognosen-fuer-oesterreich-und-die-bundeslaender",
+    "sourceData": "https://www.statistik.at/fileadmin/pages/414/Oesterreich_Hauptszenario_2025.ods",
+    "data": [
+      {
+        "year": 2024,
+        "type": "actual",
+        "age65PlusPercent": 20.0
+      },
+      {
+        "year": 2040,
+        "type": "projection",
+        "age65PlusPercent": 26.2,
+        "total": 9410748,
+        "age65Plus": 2461873
+      }
+    ]
+  },
+  "pension": {
+    "provider": "European Commission",
+    "publicationDate": "2026-06-03",
+    "source": "https://economy-finance.ec.europa.eu/document/download/13e824f0-82fe-4184-b3dc-cb1cc9634a28_en?filename=AT_SWD_2026_220_1_EN_autre_document_travail_service_part1_v3.pdf",
+    "pdfPage": 7,
+    "year": 2025,
+    "publicPensionExpenditureGdp": 14.5,
+    "rankEU": 2,
+    "projectedFederalTransfers2030Gdp": 4.2,
+    "projectedFederalTransfers2030IncludingCivilServantsGdp": 7.3,
+    "note": "Methodology differs from ESSOSS pension benefits (15.9% GDP). Do not conflate."
+  },
+  "pensionFundingSource": "https://www.pv.at/web/service-und-kontakt/faq",
+  "expenses": {
+    "year": 2025,
+    "source": "https://www.aau.at/wp-content/uploads/2026/05/Mitteilungsblatt-2025-2026-16-Beilage-1.pdf",
+    "pages": "19-20",
+    "totalEur": "101955680.17",
+    "data": [
+      {
+        "key": "personnel",
+        "eur": "81308021.93"
+      },
+      {
+        "key": "materials",
+        "eur": "955025.43"
+      },
+      {
+        "key": "depreciation",
+        "eur": "3231495.03"
+      },
+      {
+        "key": "other",
+        "eur": "16461137.78"
+      }
+    ]
+  },
+  "teaching": {
+    "academicYear": "2024/25",
+    "source": "https://www.aau.at/wp-content/uploads/2026/05/Mitteilungsblatt-2025-2026-16-Beilage-3.pdf",
+    "printedPages": "64-67, 74-76, 85-88",
+    "totalFte": "137.46",
+    "totalActive": 5383,
+    "totalGraduationsReported": 971,
+    "data": [
+      {
+        "key": "humanities",
+        "fte": "30.58",
+        "active": 497,
+        "graduations": 62
+      },
+      {
+        "key": "business",
+        "fte": "28.17",
+        "active": 1218,
+        "graduations": 230
+      },
+      {
+        "key": "social",
+        "fte": "21.99",
+        "active": 1301,
+        "graduations": 268
+      },
+      {
+        "key": "ict",
+        "fte": "21.77",
+        "active": 604,
+        "graduations": 106
+      },
+      {
+        "key": "engineering",
+        "fte": "13.04",
+        "active": 322,
+        "graduations": 30
+      },
+      {
+        "key": "education",
+        "fte": "10.42",
+        "active": 1335,
+        "graduations": 240
+      },
+      {
+        "key": "natural",
+        "fte": "9.29",
+        "active": 106,
+        "graduations": 32
+      },
+      {
+        "key": "services",
+        "fte": "0.85",
+        "active": null,
+        "graduations": null
+      },
+      {
+        "key": "unknown",
+        "fte": "1.35",
+        "active": null,
+        "graduations": null
+      }
+    ],
+    "note": "Professors and equivalent categories, distributed across fields by examinations, not total staff or costs. Active studies are programme enrolments, not unique people. Seven main fields report 968 degrees. An additional unknown field reports 4, so rounded fields add to 972, against the reported university total of 971. Preserve source rounding; do not invent missing active/degree cells for the remaining FTE fields."
+  }
+}

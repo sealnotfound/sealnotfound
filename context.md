@@ -1,69 +1,29 @@
-# Sealnotfound Personal Website — контекст
+# SealNotFound — контекст сайта
 
-## Суть проекта
-Личный сайт-блог для трейдинговых статей. Публичный, под ником Sealnotfound.
+Сайт: https://sealnotfound.com . Репозиторий: https://github.com/sealnotfound/sealnotfound .
 
-## Стек
-- **Astro** — фреймворк (content-first, Markdown из коробки)
-- **Tailwind CSS** + `@tailwindcss/typography` — стилизация
-- **TypeScript** — типизация
+Актуальная рабочая копия: `Trading/sealnotfound-live/`. Она получена с GitHub 20.10.2026; исходный commit `5a43632cb02f34fc081597b901c5352779144948`.
 
-## Дизайн
-Тёмная тема (zinc-950 фон), акцентный цвет — amber (#f59e0b). Минималистичный, без лишнего.
+## Устройство
 
-## Структура проекта
-```
-sealnotfound-website/
-├── public/
-│   └── favicon.svg
-├── src/
-│   ├── components/
-│   │   ├── Header.astro
-│   │   └── Footer.astro
-│   ├── content/
-│   │   ├── config.ts          ← схема статей (title, description, pubDate, tags, draft)
-│   │   └── blog/
-│   │       └── *.md           ← статьи в Markdown
-│   ├── layouts/
-│   │   ├── BaseLayout.astro
-│   │   └── BlogPost.astro
-│   ├── pages/
-│   │   ├── index.astro        ← главная (последние 5 статей)
-│   │   └── blog/
-│   │       ├── index.astro    ← список всех статей
-│   │       └── [...slug].astro ← динамический роутинг статей
-│   └── styles/
-│       └── global.css
-├── astro.config.mjs
-├── package.json
-├── tailwind.config.mjs
-└── tsconfig.json
-```
+Astro 4, TypeScript, Tailwind CSS. Английский по умолчанию; русский, украинский и немецкий имеют префиксы `/ru`, `/uk`, `/de`.
 
-## Как добавить статью
-Создать файл `src/content/blog/название-статьи.md` с frontmatter:
-```md
----
-title: "Заголовок"
-description: "Краткое описание"
-pubDate: 2026-04-22
-tags: ["vwap", "es"]
----
+Статьи: `src/content/blog/{en,ru,uk,de}/<slug>.md`. Общие `pubDate` и `heroImage` связывают языковые версии в переключателе. Frontmatter: `title`, `description`, `pubDate`, `tags`, необязательные `heroImage`, `heroImageAlt`, `heroImageCredit`, `draft`.
 
-Текст статьи в Markdown...
-```
+Аудио подключается автоматически из `/audio/<slug>-<lang>.mp3`. Для новой статьи требуются четыре дорожки. Существующие MP3 исключены из локального sparse checkout, но остаются в Git и на сайте; отсутствие их локально не означает удаление. Новые аудиофайлы добавлять через `git add --sparse`.
 
-## Запуск локально
-```bash
-cd trading/sealnotfound-website
-npm install
-npm run dev
-```
-Открыть: http://localhost:4321
+`heroImageCredit` содержит доверенный HTML подписи под обложкой. Указывать автора, прямой источник и лицензию, если они нужны для фотографии.
 
-## Деплой (планируется)
-Домен есть. Хостинг не выбран. Варианты: Vercel, Netlify, Cloudflare Pages.
+## Графики и озвучка
 
-## Статус
-**Создан:** 2026-04-22
-**Хостинг:** локально (деплой отложен)
+В статье `austria-university-budget` шесть интерактивных графиков. Данные и первоисточники: `scripts/data/austria-university-budget.json`. Генератор `python3 scripts/build_austria_charts.py --write` обновляет только секции между парными HTML-комментариями `chart:<id>` и `/chart:<id>` во всех четырёх переводах. Запуск без `--write` проверяет данные и показывает состояние без изменения файлов.
+
+Общая логика графиков находится в `BlogPost.astro`, оформление в `global.css`. SVG-элементы используют `data-chart-point`, `data-tooltip`, клавиатурный фокус и доступные таблицы значений.
+
+Озвучка: `uv run scripts/generate_article_audio.py <slug>`. Четыре голоса и нормализация чисел закреплены в скрипте; Edge TTS 7.3.1 работает с обновлённым API. `--check` проверяет извлечение текста, `--text-only` сохраняет текст озвучки в системную временную папку. Генератор исключает графики и URL, сохраняет голос и хеш текста в MP3.
+
+## Проверка и публикация
+
+`npm ci`, затем `npm run build`. Публикация запускается автоматически после push в `main`: `.github/workflows/deploy.yml` собирает сайт и разворачивает GitHub Pages.
+
+Перед push проверить четыре языка, переключатель, обложку с подписью, аудио, графики при наведении и касании, мобильную ширину. Успешной сборки для проверки взаимодействий недостаточно.

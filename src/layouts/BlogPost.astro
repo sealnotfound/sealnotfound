@@ -9,13 +9,14 @@ interface Props {
   tags?: string[];
   heroImage?: string;
   heroImageAlt?: string;
+  heroImageCredit?: string;
   audioSrc?: string;
   lang?: Lang;
   prevPost?: { slug: string; title: string } | null;
   nextPost?: { slug: string; title: string } | null;
 }
 
-const { title, description, pubDate, tags = [], heroImage, heroImageAlt, audioSrc, prevPost, nextPost, lang: propLang } = Astro.props;
+const { title, description, pubDate, tags = [], heroImage, heroImageAlt, heroImageCredit, audioSrc, prevPost, nextPost, lang: propLang } = Astro.props;
 const lang = propLang ?? getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const base = lang === defaultLang ? '' : `/${lang}`;
@@ -29,9 +30,10 @@ const formattedDate = pubDate.toLocaleDateString('en-US', {
 <BaseLayout title={plainTitle} description={description} image={heroImage}>
   <article>
     {heroImage && (
-      <div class="w-full rounded-xl overflow-hidden mb-8">
-        <img src={heroImage} alt={heroImageAlt ?? plainTitle} class="w-full h-auto" />
-      </div>
+      <figure class="w-full mb-8">
+        <img src={heroImage} alt={heroImageAlt ?? plainTitle} class="w-full h-auto rounded-xl" />
+        {heroImageCredit && <figcaption class="mt-2 text-xs text-zinc-500 dark:text-zinc-400 [&_a]:text-amber-600 dark:[&_a]:text-amber-400 [&_a]:underline" set:html={heroImageCredit} />}
+      </figure>
     )}
     <header class="mb-10">
       <div class="flex flex-wrap items-center gap-2 text-sm text-zinc-500 mb-3">
@@ -114,3 +116,63 @@ const formattedDate = pubDate.toLocaleDateString('en-US', {
     if (audio) select.addEventListener('change', () => { audio.playbackRate = Number(select.value); });
   });
 </script>}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-interactive-chart]').forEach((chart, index) => {
+    const points = chart.querySelectorAll<SVGElement>('[data-chart-point]');
+    if (!points.length) return;
+
+    const tooltip = document.createElement('div');
+    tooltip.className = 'chart-tooltip';
+    tooltip.id = `chart-tooltip-${index}`;
+    tooltip.setAttribute('role', 'tooltip');
+    tooltip.hidden = true;
+    chart.append(tooltip);
+
+    let active: SVGElement | null = null;
+    const show = (point: SVGElement) => {
+      active = point;
+      tooltip.textContent = point.dataset.tooltip ?? '';
+      tooltip.hidden = false;
+      const box = chart.getBoundingClientRect();
+      const mark = point.getBoundingClientRect();
+      tooltip.style.left = `${Math.max(8, Math.min(mark.left + mark.width / 2 - box.left - tooltip.offsetWidth / 2, box.width - tooltip.offsetWidth - 8))}px`;
+      tooltip.style.top = `${Math.max(8, mark.top - box.top - tooltip.offsetHeight - 10)}px`;
+    };
+    const hide = () => { active = null; tooltip.hidden = true; };
+
+    points.forEach(point => {
+      point.setAttribute('aria-describedby', tooltip.id);
+      point.addEventListener('pointerenter', () => show(point));
+      point.addEventListener('focus', () => show(point));
+      point.addEventListener('blur', hide);
+      point.addEventListener('click', () => show(point));
+    });
+    chart.addEventListener('pointerleave', () => {
+      if (!chart.contains(document.activeElement)) hide();
+    });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') hide(); });
+    document.addEventListener('pointerdown', event => {
+      if (active && event.target instanceof Node && !chart.contains(event.target)) hide();
+    });
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-pension-slider]').forEach(chart => {
+    const slider = chart.querySelector<HTMLInputElement>('input[type="range"]');
+    if (!slider) return;
+    const locale = document.documentElement.lang || 'en';
+    const numbers = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+    const currency = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+    const total = Number(chart.dataset.pensionTotal ?? 1000);
+    const update = () => {
+      const ratio = Number(slider.value);
+      chart.querySelectorAll<HTMLOutputElement>('[data-pension-ratio]').forEach(output => { output.textContent = `${numbers.format(ratio)}:1`; });
+      chart.querySelectorAll<HTMLOutputElement>('[data-pension-payment]').forEach(output => { output.textContent = currency.format(total / ratio); });
+      chart.querySelectorAll<SVGElement>('[data-pension-bar]').forEach(bar => {
+        bar.setAttribute('width', String(Number(bar.dataset.maxWidth) * Number(slider.min) / ratio));
+      });
+    };
+    slider.addEventListener('input', update);
+    update();
+  });
+</script>
