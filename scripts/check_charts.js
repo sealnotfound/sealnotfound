@@ -55,7 +55,19 @@ async (page) => {
       return data;
     });
     if (audio.duration < 300 || audio.speed !== 1.5 || audio.paused || !audio.source.endsWith(`${slug}-${lang}.mp3`)) throw new Error(`${lang}: audio playback failed: ${JSON.stringify(audio)}`);
-    results.push({ lang, charts: await charts.count(), audioSeconds: Math.round(audio.duration) });
+    await page.goto(`http://127.0.0.1:8767/${lang === 'en' ? '' : `${lang}/`}`);
+    const href = `/${lang === 'en' ? '' : `${lang}/`}blog/${slug}`;
+    const card = page.locator('[data-year]').filter({ has: page.locator(`a[href="${href}"]`) }).first();
+    if (!await card.locator('img').evaluate(img => img.complete && img.naturalWidth > 0)) throw new Error(`${lang}: article card image failed`);
+    await card.locator(`a[href="${href}"]`).click({ position: { x: 20, y: 20 } });
+    await page.locator('#lang-btn').click();
+    const links = page.locator('#lang-dropdown a');
+    if (await links.count() !== 4) throw new Error(`${lang}: missing language option`);
+    const nextLang = { ru: 'uk', uk: 'en', en: 'de', de: 'ru' }[lang];
+    const nextHref = `/${nextLang === 'en' ? '' : `${nextLang}/`}blog/${slug}`;
+    await page.locator(`#lang-dropdown a[href="${nextHref}"]`).click();
+    if (await page.locator('html').getAttribute('lang') !== nextLang || !page.url().replace(/\/$/, '').endsWith(nextHref)) throw new Error(`${lang}: language switch lost the article`);
+    results.push({ lang, charts: 6, audioSeconds: Math.round(audio.duration), cardAndLanguageSwitch: true });
   }
   return results;
 }
