@@ -19,6 +19,7 @@ const plainTitle = post.data.title.replace(/<[^>]+>/g, '');
 const imageAlt = post.data.heroImageAlt ?? plainTitle;
 const heroImg = post.data.heroImage ?? '';
 const isLightChart = heroImg.endsWith('.svg') || heroImg.includes('monte-carlo-trading-');
+const coverKey = post.slug.split('/').slice(1).join('-').replace(/[^a-zA-Z0-9_-]/g, '-');
 ---
 
 {featured ? (
@@ -37,6 +38,7 @@ const isLightChart = heroImg.endsWith('.svg') || heroImg.includes('monte-carlo-t
         <img
           src={heroImg}
           alt={imageAlt}
+          transition:name={`cover-${coverKey}`}
           class:list={[
             'w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300',
             isLightChart && 'dark:brightness-[0.86] dark:contrast-[1.04]',
@@ -93,6 +95,7 @@ const isLightChart = heroImg.endsWith('.svg') || heroImg.includes('monte-carlo-t
         <img
           src={heroImg}
           alt={imageAlt}
+          transition:name={`cover-${coverKey}`}
           class:list={[
             'w-full h-full object-cover group-hover:scale-105 transition-transform duration-300',
             isLightChart && 'dark:brightness-[0.86] dark:contrast-[1.04]',

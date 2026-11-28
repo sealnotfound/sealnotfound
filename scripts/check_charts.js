@@ -60,12 +60,14 @@ async (page) => {
     const card = page.locator('[data-year]').filter({ has: page.locator(`a[href="${href}"]`) }).first();
     if (!await card.locator('img').evaluate(img => img.complete && img.naturalWidth > 0)) throw new Error(`${lang}: article card image failed`);
     await card.locator(`a[href="${href}"]`).click({ position: { x: 20, y: 20 } });
+    await page.waitForURL(url => url.pathname.replace(/\/$/, '') === href);
     await page.locator('#lang-btn').click();
     const links = page.locator('#lang-dropdown a');
     if (await links.count() !== 4) throw new Error(`${lang}: missing language option`);
     const nextLang = { ru: 'uk', uk: 'en', en: 'de', de: 'ru' }[lang];
     const nextHref = `/${nextLang === 'en' ? '' : `${nextLang}/`}blog/${slug}`;
     await page.locator(`#lang-dropdown a[href="${nextHref}"]`).click();
+    await page.waitForURL(url => url.pathname.replace(/\/$/, '') === nextHref);
     if (await page.locator('html').getAttribute('lang') !== nextLang || !page.url().replace(/\/$/, '').endsWith(nextHref)) throw new Error(`${lang}: language switch lost the article`);
     results.push({ lang, charts: 6, audioSeconds: Math.round(audio.duration), cardAndLanguageSwitch: true });
   }

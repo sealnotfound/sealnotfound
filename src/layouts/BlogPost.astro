@@ -3,6 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import { getLangFromUrl, useTranslations, defaultLang, formatDate, type Lang } from '@/i18n/index';
 
 interface Props {
+  slug?: string;
   title: string;
   description?: string;
   pubDate: Date;
@@ -16,22 +17,28 @@ interface Props {
   nextPost?: { slug: string; title: string } | null;
 }
 
-const { title, description, pubDate, tags = [], heroImage, heroImageAlt, heroImageCredit, audioSrc, prevPost, nextPost, lang: propLang } = Astro.props;
+const { slug, title, description, pubDate, tags = [], heroImage, heroImageAlt, heroImageCredit, audioSrc, prevPost, nextPost, lang: propLang } = Astro.props;
 const lang = propLang ?? getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const base = lang === defaultLang ? '' : `/${lang}`;
 
 const plainTitle = title.replace(/<[^>]+>/g, '');
 const formattedDate = formatDate(pubDate, lang);
+const coverKey = slug ? slug.replace(/[^a-zA-Z0-9_-]/g, '-') : '';
 ---
 
 <BaseLayout title={plainTitle} description={description} image={heroImage}>
   <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
 
-  <article>
+  <article data-post-article data-copy-label={t('toc.copy_link')} data-copied-label={t('toc.copied')}>
     {heroImage && (
       <figure class="w-full mb-8">
-        <img src={heroImage} alt={heroImageAlt ?? plainTitle} class="w-full h-auto rounded-xl" />
+        <img
+          src={heroImage}
+          alt={heroImageAlt ?? plainTitle}
+          transition:name={coverKey ? `cover-${coverKey}` : undefined}
+          class="w-full h-auto rounded-xl"
+        />
         {heroImageCredit && <figcaption class="mt-2 text-xs text-zinc-500 dark:text-zinc-400 [&_a]:text-amber-600 dark:[&_a]:text-amber-400 [&_a]:underline" set:html={heroImageCredit} />}
       </figure>
     )}
@@ -91,6 +98,136 @@ const formattedDate = formatDate(pubDate, lang);
     </div>
   </article>
 
+  <!-- Floating sticky mini audio bar (appears only when audio has started and main player scrolls out of view) -->
+  {audioSrc && (
+    <div
+      id="mini-audio-bar"
+      class="mini-audio-bar hidden fixed inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-md z-[45] rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md shadow-xl px-3 py-2"
+      role="region"
+      aria-label={t('audio.listen')}
+    >
+      <div class="flex items-center gap-2">
+        <button
+          id="mini-audio-toggle"
+          type="button"
+          aria-label={t('audio.pause')}
+          data-play-label={t('audio.play')}
+          data-pause-label={t('audio.pause')}
+          class="inline-flex items-center justify-center w-8 h-8 shrink-0 rounded-full bg-amber-500 text-zinc-950 hover:bg-amber-400 transition-colors cursor-pointer"
+        >
+          <svg id="mini-icon-play" class="w-3.5 h-3.5 translate-x-px hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="6,4 20,12 6,20"/>
+          </svg>
+          <svg id="mini-icon-pause" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="4" width="4" height="16" rx="1"/>
+            <rect x="14" y="4" width="4" height="16" rx="1"/>
+          </svg>
+        </button>
+
+        <button
+          id="mini-audio-back"
+          type="button"
+          aria-label="-15s"
+          title="-15s"
+          class="px-1.5 py-1 text-[11px] font-mono text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+        >
+          −15
+        </button>
+
+        <div class="min-w-0 flex-1 flex flex-col gap-0.5">
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span class="truncate font-medium text-zinc-800 dark:text-zinc-200">{plainTitle}</span>
+            <span id="mini-audio-time" class="shrink-0 font-mono text-[10px] text-zinc-400 tabular-nums">0:00 / 0:00</span>
+          </div>
+          <input
+            id="mini-audio-range"
+            type="range"
+            min="0"
+            max="1000"
+            value="0"
+            aria-label="Audio progress"
+            class="w-full h-1 accent-amber-500 cursor-pointer"
+          />
+        </div>
+
+        <button
+          id="mini-audio-fwd"
+          type="button"
+          aria-label="+15s"
+          title="+15s"
+          class="px-1.5 py-1 text-[11px] font-mono text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+        >
+          +15
+        </button>
+
+        <button
+          id="mini-audio-speed"
+          type="button"
+          data-mini-audio-speed
+          aria-label={t('audio.speed')}
+          class="px-1.5 py-0.5 rounded-md border border-zinc-200 dark:border-zinc-700 text-[11px] font-mono text-zinc-600 dark:text-zinc-300 hover:border-amber-500 transition-colors cursor-pointer"
+        >
+          1×
+        </button>
+
+        <button
+          id="mini-audio-close"
+          type="button"
+          aria-label={t('audio.close')}
+          class="inline-flex items-center justify-center w-6 h-6 shrink-0 rounded-full text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  )}
+
+  <!-- Floating TOC + Back-to-top dock (lifts automatically above mini-player on mobile & tablet) -->
+  <div id="toc-dock" class="toc-dock hidden fixed right-3 sm:right-4 z-[45]">
+    <div
+      id="toc-popover"
+      class="toc-popover hidden absolute bottom-full right-0 mb-2 w-64 max-w-[82vw] max-h-72 overflow-y-auto rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md shadow-xl p-2"
+    >
+      <p class="px-2.5 py-1 text-[10px] font-mono uppercase tracking-widest text-zinc-400 dark:text-zinc-500">{t('toc.title')}</p>
+      <nav id="toc-list" class="flex flex-col gap-0.5 text-xs"></nav>
+    </div>
+
+    <div class="toc-dock-pill inline-flex items-center rounded-full border border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md shadow-lg p-1 text-xs text-zinc-600 dark:text-zinc-300">
+      <button
+        id="toc-toggle-btn"
+        type="button"
+        aria-expanded="false"
+        aria-label={t('toc.title')}
+        title={t('toc.title')}
+        class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="4" y1="6" x2="20" y2="6"/>
+          <line x1="4" y1="12" x2="16" y2="12"/>
+          <line x1="4" y1="18" x2="12" y2="18"/>
+        </svg>
+        <span class="hidden sm:inline font-medium">{t('toc.title')}</span>
+      </button>
+
+      <span id="toc-divider" class="hidden w-px h-3.5 bg-zinc-200 dark:bg-zinc-700 mx-0.5" aria-hidden="true"></span>
+
+      <button
+        id="back-to-top-btn"
+        type="button"
+        aria-label={t('toc.top')}
+        title={t('toc.top')}
+        class="inline-flex items-center justify-center w-7 h-7 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-amber-500 dark:hover:text-amber-400 transition-colors cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="18 15 12 9 6 15"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
   <dialog id="image-lightbox" class="image-lightbox" aria-label="Image preview">
     <div class="relative flex flex-col items-center">
       <button
@@ -133,117 +270,440 @@ const formattedDate = formatDate(pubDate, lang);
   </div>
 </BaseLayout>
 
-{audioSrc && <script is:inline>
-  document.querySelectorAll('[data-audio-speed]').forEach(select => {
-    const audio = select.closest('[data-audio-player]')?.querySelector('audio');
-    if (audio) select.addEventListener('change', () => { audio.playbackRate = Number(select.value); });
-  });
-</script>}
+<style>
+  .mini-audio-bar {
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  }
+  .toc-dock {
+    bottom: calc(0.75rem + var(--mini-player-lift, 0px) + env(safe-area-inset-bottom, 0px));
+    transition: bottom 200ms ease;
+  }
+  @media (min-width: 841px) {
+    .mini-audio-bar {
+      bottom: 1rem;
+    }
+    .toc-dock {
+      bottom: 1rem;
+    }
+  }
+</style>
 
 <script>
-  // Reading progress bar (GPU scaleX, passive scroll listener)
-  const progressBar = document.getElementById('reading-progress');
-  const articleEl = document.querySelector('article');
-  if (progressBar && articleEl) {
-    let ticking = false;
-    const updateProgress = () => {
-      ticking = false;
+  let postAc: AbortController | null = null;
+  let audioObserver: IntersectionObserver | null = null;
+  let activeAudioEl: HTMLAudioElement | null = null;
+
+  function teardownBlogPost() {
+    postAc?.abort();
+    postAc = null;
+    audioObserver?.disconnect();
+    audioObserver = null;
+    if (activeAudioEl) {
+      try { activeAudioEl.pause(); } catch {}
+      activeAudioEl = null;
+    }
+    delete document.documentElement.dataset.miniPlayer;
+  }
+
+  function formatTime(sec: number): string {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function initBlogPost() {
+    teardownBlogPost();
+    const articleEl = document.querySelector<HTMLElement>('article[data-post-article]');
+    if (!articleEl) return;
+
+    postAc = new AbortController();
+    const { signal } = postAc;
+
+    // 1. Collect headings BEFORE injecting '#' copy-link anchor buttons
+    const rawHeadings = Array.from(articleEl.querySelectorAll<HTMLHeadingElement>('.prose h2, .prose h3'));
+    const headingsMeta = rawHeadings.map((h, i) => {
+      if (!h.id) {
+        h.id = `section-${i + 1}`;
+      }
+      // Capture clean heading text before appending anchor button
+      const existingBtn = h.querySelector('.heading-anchor-btn');
+      const clone = h.cloneNode(true) as HTMLElement;
+      clone.querySelectorAll('.heading-anchor-btn').forEach(el => el.remove());
+      const text = (clone.textContent || '').trim();
+      return { el: h, id: h.id, text, level: h.tagName === 'H3' ? 3 : 2, existingBtn };
+    }).filter(item => item.text.length > 0);
+
+    // Inject '#' copy-link anchor buttons (always bind listener with current AbortController signal)
+    const copyLabel = articleEl.dataset.copyLabel || 'Copy section link';
+    const copiedLabel = articleEl.dataset.copiedLabel || 'Copied';
+    headingsMeta.forEach(({ el, id, existingBtn }) => {
+      const btn = (existingBtn as HTMLButtonElement | null) ?? document.createElement('button');
+      if (!existingBtn) {
+        btn.type = 'button';
+        btn.className = 'heading-anchor-btn';
+        btn.textContent = '#';
+        btn.setAttribute('aria-label', copyLabel);
+        btn.title = copyLabel;
+        el.appendChild(btn);
+      }
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const url = `${window.location.origin}${window.location.pathname}#${id}`;
+        btn.textContent = '✓';
+        btn.dataset.copied = 'true';
+        btn.title = copiedLabel;
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(url).catch(() => {
+            window.history.replaceState(null, '', `#${id}`);
+          });
+        } else {
+          window.history.replaceState(null, '', `#${id}`);
+        }
+        window.setTimeout(() => {
+          btn.textContent = '#';
+          delete btn.dataset.copied;
+          btn.title = copyLabel;
+        }, 1400);
+      }, { signal });
+    });
+
+    // 2. Floating TOC + Back-to-top + Reading progress bar (unified rAF scroll handler)
+    const tocDock = document.getElementById('toc-dock');
+    const tocToggleBtn = document.getElementById('toc-toggle-btn');
+    const tocDivider = document.getElementById('toc-divider');
+    const tocPopover = document.getElementById('toc-popover');
+    const tocList = document.getElementById('toc-list');
+    const topBtn = document.getElementById('back-to-top-btn');
+    const progressBar = document.getElementById('reading-progress');
+    const hasToc = headingsMeta.length >= 2;
+    const tocLinks: Array<{ id: string; el: HTMLAnchorElement }> = [];
+
+    if (hasToc && tocList && tocToggleBtn && tocDivider) {
+      tocToggleBtn.classList.remove('hidden');
+      tocToggleBtn.classList.add('inline-flex');
+      tocDivider.classList.remove('hidden');
+      tocList.textContent = '';
+
+      headingsMeta.forEach(item => {
+        const a = document.createElement('a');
+        a.href = `#${item.id}`;
+        a.textContent = item.text;
+        a.className = [
+          'block rounded-lg px-2.5 py-1.5 transition-colors truncate',
+          item.level === 3 ? 'pl-5 text-zinc-500 dark:text-zinc-400' : 'text-zinc-700 dark:text-zinc-300',
+          'hover:bg-zinc-100 dark:hover:bg-zinc-800',
+        ].join(' ');
+        a.addEventListener('click', () => {
+          tocPopover?.classList.add('hidden');
+          tocToggleBtn.setAttribute('aria-expanded', 'false');
+        }, { signal });
+        tocList.appendChild(a);
+        tocLinks.push({ id: item.id, el: a });
+      });
+
+      const closeToc = () => {
+        tocPopover?.classList.add('hidden');
+        tocToggleBtn.setAttribute('aria-expanded', 'false');
+      };
+
+      tocToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const opening = tocPopover?.classList.contains('hidden');
+        tocPopover?.classList.toggle('hidden');
+        tocToggleBtn.setAttribute('aria-expanded', String(Boolean(opening)));
+      }, { signal });
+
+      document.addEventListener('click', (e) => {
+        if (tocPopover && !tocPopover.classList.contains('hidden') && e.target instanceof Node && !tocDock?.contains(e.target)) {
+          closeToc();
+        }
+      }, { signal });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !document.querySelector('dialog[open]') && tocPopover && !tocPopover.classList.contains('hidden')) {
+          e.stopImmediatePropagation();
+          closeToc();
+        }
+      }, { signal });
+    }
+
+    topBtn?.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, { signal });
+
+    let scrollTicking = false;
+    const onScrollUpdate = () => {
+      scrollTicking = false;
       const rect = articleEl.getBoundingClientRect();
       const total = articleEl.offsetHeight - window.innerHeight * 0.7;
       const ratio = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
-      progressBar.style.transform = `scaleX(${ratio})`;
-    };
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(updateProgress);
+      if (progressBar) progressBar.style.transform = `scaleX(${ratio})`;
+
+      if (tocDock) {
+        const shouldShow = hasToc ? window.scrollY > 180 : window.scrollY > 360;
+        tocDock.classList.toggle('hidden', !shouldShow);
       }
-    }, { passive: true });
-    updateProgress();
+
+      if (hasToc && tocLinks.length) {
+        let currentId = headingsMeta[0].id;
+        for (const h of headingsMeta) {
+          if (h.el.getBoundingClientRect().top <= 125) {
+            currentId = h.id;
+          } else {
+            break;
+          }
+        }
+        tocLinks.forEach(({ id, el }) => {
+          const active = id === currentId;
+          el.classList.toggle('text-amber-600', active);
+          el.classList.toggle('dark:text-amber-400', active);
+          el.classList.toggle('font-semibold', active);
+          el.classList.toggle('bg-amber-500/10', active);
+        });
+      }
+    };
+
+    window.addEventListener('scroll', () => {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        requestAnimationFrame(onScrollUpdate);
+      }
+    }, { passive: true, signal });
+    onScrollUpdate();
+
+    // 3. Audio speed control + Sticky Mini Audio Player (100% synced with single <audio> and [data-audio-speed])
+    const playerWrap = articleEl.querySelector<HTMLElement>('[data-audio-player]');
+    const audio = playerWrap?.querySelector<HTMLAudioElement>('audio') ?? null;
+    const speedSelect = playerWrap?.querySelector<HTMLSelectElement>('[data-audio-speed]') ?? null;
+
+    if (audio && speedSelect) {
+      activeAudioEl = audio;
+      const miniBar = document.getElementById('mini-audio-bar');
+      const miniToggle = document.getElementById('mini-audio-toggle');
+      const iconPlay = document.getElementById('mini-icon-play');
+      const iconPause = document.getElementById('mini-icon-pause');
+      const miniBack = document.getElementById('mini-audio-back');
+      const miniFwd = document.getElementById('mini-audio-fwd');
+      const miniRange = document.getElementById('mini-audio-range') as HTMLInputElement | null;
+      const miniTime = document.getElementById('mini-audio-time');
+      const miniSpeedBtn = document.getElementById('mini-audio-speed');
+      const miniClose = document.getElementById('mini-audio-close');
+
+      const speeds = [0.5, 1, 1.2, 1.5, 1.7, 2];
+      let hasStarted = false;
+      let mainVisible = true;
+      let dismissed = false;
+
+      const syncMiniVisibility = () => {
+        const show = Boolean(miniBar && hasStarted && !mainVisible && !dismissed);
+        miniBar?.classList.toggle('hidden', !show);
+        if (show) {
+          document.documentElement.dataset.miniPlayer = 'open';
+        } else {
+          delete document.documentElement.dataset.miniPlayer;
+        }
+      };
+
+      const syncPlayIcons = () => {
+        const paused = audio.paused;
+        iconPlay?.classList.toggle('hidden', !paused);
+        iconPause?.classList.toggle('hidden', paused);
+        if (miniToggle) {
+          miniToggle.setAttribute('aria-label', paused ? (miniToggle.dataset.playLabel || 'Play') : (miniToggle.dataset.pauseLabel || 'Pause'));
+        }
+      };
+
+      const syncSpeedUI = () => {
+        const rate = audio.playbackRate;
+        const rateStr = String(rate);
+        if (speedSelect.value !== rateStr && Array.from(speedSelect.options).some(o => o.value === rateStr)) {
+          speedSelect.value = rateStr;
+        }
+        if (miniSpeedBtn) miniSpeedBtn.textContent = `${rate}×`;
+      };
+
+      const syncProgress = () => {
+        const d = audio.duration;
+        const cur = audio.currentTime;
+        if (miniTime) miniTime.textContent = `${formatTime(cur)} / ${formatTime(d)}`;
+        if (miniRange && Number.isFinite(d) && d > 0) {
+          miniRange.value = String(Math.round((cur / d) * 1000));
+        }
+      };
+
+      speedSelect.addEventListener('change', () => {
+        audio.playbackRate = Number(speedSelect.value);
+        syncSpeedUI();
+      }, { signal });
+
+      audio.addEventListener('play', () => {
+        hasStarted = true;
+        dismissed = false;
+        syncPlayIcons();
+        syncMiniVisibility();
+      }, { signal });
+      audio.addEventListener('pause', () => { syncPlayIcons(); }, { signal });
+      audio.addEventListener('ended', () => {
+        hasStarted = false;
+        syncPlayIcons();
+        syncMiniVisibility();
+      }, { signal });
+      audio.addEventListener('ratechange', syncSpeedUI, { signal });
+      audio.addEventListener('timeupdate', syncProgress, { signal });
+      audio.addEventListener('loadedmetadata', syncProgress, { signal });
+
+      miniToggle?.addEventListener('click', () => {
+        if (audio.paused) {
+          audio.play().catch(() => {});
+        } else {
+          audio.pause();
+        }
+      }, { signal });
+
+      miniBack?.addEventListener('click', () => {
+        audio.currentTime = Math.max(0, audio.currentTime - 15);
+        syncProgress();
+      }, { signal });
+
+      miniFwd?.addEventListener('click', () => {
+        const d = Number.isFinite(audio.duration) ? audio.duration : audio.currentTime + 15;
+        audio.currentTime = Math.min(d, audio.currentTime + 15);
+        syncProgress();
+      }, { signal });
+
+      miniRange?.addEventListener('input', () => {
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          audio.currentTime = (Number(miniRange.value) / 1000) * audio.duration;
+          syncProgress();
+        }
+      }, { signal });
+
+      miniSpeedBtn?.addEventListener('click', () => {
+        const idx = speeds.findIndex(s => Math.abs(s - audio.playbackRate) < 0.05);
+        const next = speeds[(idx + 1) % speeds.length];
+        audio.playbackRate = next;
+        syncSpeedUI();
+      }, { signal });
+
+      miniClose?.addEventListener('click', () => {
+        audio.pause();
+        dismissed = true;
+        syncMiniVisibility();
+      }, { signal });
+
+      if (playerWrap && 'IntersectionObserver' in window) {
+        audioObserver = new IntersectionObserver((entries) => {
+          mainVisible = Boolean(entries[0]?.isIntersecting);
+          syncMiniVisibility();
+        }, { threshold: 0.05 });
+        audioObserver.observe(playerWrap);
+      }
+      syncPlayIcons();
+      syncSpeedUI();
+      syncProgress();
+    }
+
+    // 4. Image Lightbox (preserves article > figure DOM & excludes interactive charts)
+    const lightbox = document.getElementById('image-lightbox') as HTMLDialogElement | null;
+    const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+    const lightboxCaption = document.getElementById('lightbox-caption');
+    const lightboxClose = document.getElementById('lightbox-close');
+
+    if (lightbox && lightboxImg) {
+      articleEl.querySelectorAll<HTMLImageElement>('figure img, .prose img').forEach(img => {
+        if (img.closest('[data-interactive-chart]') || img.closest('a')) return;
+        img.addEventListener('click', () => {
+          const src = img.currentSrc || img.src;
+          lightboxImg.src = src;
+          lightboxImg.alt = img.alt || '';
+          lightboxImg.dataset.svgBg = /\.svg(\?|$)/i.test(src) ? 'true' : 'false';
+          if (lightboxCaption) lightboxCaption.textContent = img.alt || '';
+          if (!lightbox.open) lightbox.showModal();
+        }, { signal });
+      });
+
+      lightboxClose?.addEventListener('click', () => lightbox.close(), { signal });
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) lightbox.close();
+      }, { signal });
+    }
+
+    // 5. Interactive charts & pension slider (idempotent + AbortController cleanup)
+    articleEl.querySelectorAll<HTMLElement>('[data-interactive-chart]').forEach((chart, index) => {
+      const points = chart.querySelectorAll<SVGElement>('[data-chart-point]');
+      if (!points.length) return;
+
+      let tooltip = chart.querySelector<HTMLDivElement>('.chart-tooltip');
+      if (!tooltip) {
+        tooltip = document.createElement('div');
+        tooltip.className = 'chart-tooltip';
+        tooltip.id = `chart-tooltip-${index}`;
+        tooltip.setAttribute('role', 'tooltip');
+        tooltip.hidden = true;
+        chart.append(tooltip);
+      }
+      const tip = tooltip;
+
+      let active: SVGElement | null = null;
+      const show = (point: SVGElement) => {
+        active = point;
+        tip.textContent = point.dataset.tooltip ?? '';
+        tip.hidden = false;
+        const box = chart.getBoundingClientRect();
+        const mark = point.getBoundingClientRect();
+        tip.style.left = `${Math.max(8, Math.min(mark.left + mark.width / 2 - box.left - tip.offsetWidth / 2, box.width - tip.offsetWidth - 8))}px`;
+        tip.style.top = `${Math.max(8, mark.top - box.top - tip.offsetHeight - 10)}px`;
+      };
+      const hide = () => { active = null; tip.hidden = true; };
+
+      points.forEach(point => {
+        point.setAttribute('aria-describedby', tip.id);
+        point.addEventListener('pointerenter', () => show(point), { signal });
+        point.addEventListener('focus', () => show(point), { signal });
+        point.addEventListener('blur', hide, { signal });
+        point.addEventListener('click', () => show(point), { signal });
+      });
+      chart.addEventListener('pointerleave', () => {
+        if (!chart.contains(document.activeElement)) hide();
+      }, { signal });
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        if (document.querySelector('dialog[open]')) return;
+        const tocOpen = document.getElementById('toc-popover') && !document.getElementById('toc-popover')?.classList.contains('hidden');
+        const langOpen = document.getElementById('lang-dropdown') && !document.getElementById('lang-dropdown')?.classList.contains('hidden');
+        if (tocOpen || langOpen) return;
+        hide();
+      }, { signal });
+      document.addEventListener('pointerdown', event => {
+        if (active && event.target instanceof Node && !chart.contains(event.target)) hide();
+      }, { signal });
+    });
+
+    articleEl.querySelectorAll<HTMLElement>('[data-pension-slider]').forEach(chart => {
+      const slider = chart.querySelector<HTMLInputElement>('input[type="range"]');
+      if (!slider) return;
+      const locale = document.documentElement.lang || 'en';
+      const numbers = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+      const currency = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+      const total = Number(chart.dataset.pensionTotal ?? 1000);
+      const update = () => {
+        const ratio = Number(slider.value);
+        chart.querySelectorAll<HTMLOutputElement>('[data-pension-ratio]').forEach(output => { output.textContent = `${numbers.format(ratio)}:1`; });
+        chart.querySelectorAll<HTMLOutputElement>('[data-pension-payment]').forEach(output => { output.textContent = currency.format(total / ratio); });
+        chart.querySelectorAll<SVGElement>('[data-pension-bar]').forEach(bar => {
+          bar.setAttribute('width', String(Number(bar.dataset.maxWidth) * Number(slider.min) / ratio));
+        });
+      };
+      slider.addEventListener('input', update, { signal });
+      update();
+    });
   }
 
-  // Image Lightbox (preserves article > figure DOM & excludes interactive charts)
-  const lightbox = document.getElementById('image-lightbox') as HTMLDialogElement | null;
-  const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
-  const lightboxCaption = document.getElementById('lightbox-caption');
-  const lightboxClose = document.getElementById('lightbox-close');
-
-  if (lightbox && lightboxImg) {
-    document.querySelectorAll<HTMLImageElement>('article > figure img, .prose img').forEach(img => {
-      if (img.closest('[data-interactive-chart]') || img.closest('a')) return;
-      img.addEventListener('click', () => {
-        const src = img.currentSrc || img.src;
-        lightboxImg.src = src;
-        lightboxImg.alt = img.alt || '';
-        const isSvg = /\.svg(\?|$)/i.test(src);
-        lightboxImg.dataset.svgBg = isSvg ? 'true' : 'false';
-        if (lightboxCaption) lightboxCaption.textContent = img.alt || '';
-        if (!lightbox.open) lightbox.showModal();
-      });
-    });
-
-    lightboxClose?.addEventListener('click', () => lightbox.close());
-    lightbox.addEventListener('click', (e) => {
-      if (e.target === lightbox) lightbox.close();
-    });
+  if (!(window as unknown as { __sealPostHooked?: boolean }).__sealPostHooked) {
+    (window as unknown as { __sealPostHooked?: boolean }).__sealPostHooked = true;
+    document.addEventListener('astro:before-swap', teardownBlogPost);
+    document.addEventListener('astro:page-load', initBlogPost);
   }
-
-  // Interactive charts & pension slider
-  document.querySelectorAll<HTMLElement>('[data-interactive-chart]').forEach((chart, index) => {
-    const points = chart.querySelectorAll<SVGElement>('[data-chart-point]');
-    if (!points.length) return;
-
-    const tooltip = document.createElement('div');
-    tooltip.className = 'chart-tooltip';
-    tooltip.id = `chart-tooltip-${index}`;
-    tooltip.setAttribute('role', 'tooltip');
-    tooltip.hidden = true;
-    chart.append(tooltip);
-
-    let active: SVGElement | null = null;
-    const show = (point: SVGElement) => {
-      active = point;
-      tooltip.textContent = point.dataset.tooltip ?? '';
-      tooltip.hidden = false;
-      const box = chart.getBoundingClientRect();
-      const mark = point.getBoundingClientRect();
-      tooltip.style.left = `${Math.max(8, Math.min(mark.left + mark.width / 2 - box.left - tooltip.offsetWidth / 2, box.width - tooltip.offsetWidth - 8))}px`;
-      tooltip.style.top = `${Math.max(8, mark.top - box.top - tooltip.offsetHeight - 10)}px`;
-    };
-    const hide = () => { active = null; tooltip.hidden = true; };
-
-    points.forEach(point => {
-      point.setAttribute('aria-describedby', tooltip.id);
-      point.addEventListener('pointerenter', () => show(point));
-      point.addEventListener('focus', () => show(point));
-      point.addEventListener('blur', hide);
-      point.addEventListener('click', () => show(point));
-    });
-    chart.addEventListener('pointerleave', () => {
-      if (!chart.contains(document.activeElement)) hide();
-    });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape') hide(); });
-    document.addEventListener('pointerdown', event => {
-      if (active && event.target instanceof Node && !chart.contains(event.target)) hide();
-    });
-  });
-
-  document.querySelectorAll<HTMLElement>('[data-pension-slider]').forEach(chart => {
-    const slider = chart.querySelector<HTMLInputElement>('input[type="range"]');
-    if (!slider) return;
-    const locale = document.documentElement.lang || 'en';
-    const numbers = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-    const currency = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-    const total = Number(chart.dataset.pensionTotal ?? 1000);
-    const update = () => {
-      const ratio = Number(slider.value);
-      chart.querySelectorAll<HTMLOutputElement>('[data-pension-ratio]').forEach(output => { output.textContent = `${numbers.format(ratio)}:1`; });
-      chart.querySelectorAll<HTMLOutputElement>('[data-pension-payment]').forEach(output => { output.textContent = currency.format(total / ratio); });
-      chart.querySelectorAll<SVGElement>('[data-pension-bar]').forEach(bar => {
-        bar.setAttribute('width', String(Number(bar.dataset.maxWidth) * Number(slider.min) / ratio));
-      });
-    };
-    slider.addEventListener('input', update);
-    update();
-  });
+  initBlogPost();
 </script>

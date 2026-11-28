@@ -1,6 +1,8 @@
 ---
+import { ViewTransitions } from 'astro:transitions';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import CommandPalette from '@/components/CommandPalette.astro';
 import '@/styles/global.css';
 import { getLangFromUrl, useTranslations } from '@/i18n/index';
 
@@ -38,8 +40,9 @@ const mainWidthClass = wide ? 'max-w-4xl' : 'max-w-3xl';
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
     <title>{title} — Seal</title>
+    <ViewTransitions />
     <script is:inline>
       (function () {
         const root = document.documentElement;
@@ -55,8 +58,12 @@ const mainWidthClass = wide ? 'max-w-4xl' : 'max-w-3xl';
         } else {
           root.dataset.era = 'winter';
         }
-        const savedSnow = localStorage.getItem('seal-snow');
-        root.dataset.snow = savedSnow === 'on' ? 'on' : 'off';
+        root.dataset.snow = localStorage.getItem('seal-snow') === 'on' ? 'on' : 'off';
+        try {
+          if (sessionStorage.getItem('seal-terminal') === 'on') {
+            root.dataset.terminal = 'on';
+          }
+        } catch (e) {}
       })();
     </script>
   </head>
@@ -66,32 +73,86 @@ const mainWidthClass = wide ? 'max-w-4xl' : 'max-w-3xl';
       <slot />
     </main>
     <Footer />
-    <canvas id="global-snow-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-40 hidden" aria-hidden="true"></canvas>
+    <CommandPalette />
+
+    <button
+      id="terminal-exit-btn"
+      type="button"
+      class="terminal-exit-btn items-center gap-1.5 rounded-full border border-amber-500/50 bg-[#11100b]/95 px-3 py-1.5 text-[11px] font-mono font-semibold text-amber-400 shadow-lg backdrop-blur-sm hover:border-amber-400 hover:text-amber-300 cursor-pointer"
+    >
+      {t('terminal.exit')}
+    </button>
+
+    <canvas
+      id="global-snow-canvas"
+      transition:persist="global-snow-canvas"
+      class="fixed inset-0 w-full h-full pointer-events-none z-40 hidden"
+      aria-hidden="true"
+    ></canvas>
 
     <script>
-      // Delegated spotlight border glow for dark-mode cards (works with dynamic search cards too)
-      document.addEventListener('pointermove', (e) => {
-        if (e.pointerType !== 'mouse' || !document.documentElement.classList.contains('dark')) return;
-        const target = e.target instanceof Element ? e.target.closest<HTMLElement>('.spotlight-card') : null;
-        if (!target) return;
-        const rect = target.getBoundingClientRect();
-        target.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-        target.style.setProperty('--my', `${e.clientY - rect.top}px`);
-      }, { passive: true });
+      import { applyPrefsToDocument, setTerminal, toggleTerminal } from '@/utils/prefs';
 
-      // Global optional gentle snowfall ("Blizzard" toggle)
-      const canvas = document.getElementById('global-snow-canvas') as HTMLCanvasElement | null;
-      if (canvas) {
-        const ctx = canvas.getContext('2d');
+      // Global singletons initialized once per tab lifetime
+      if (!(window as unknown as { __sealBaseInit?: boolean }).__sealBaseInit) {
+        (window as unknown as { __sealBaseInit?: boolean }).__sealBaseInit = true;
+
+        // Preserve dark/era/snow/terminal & avatar across Astro View Transitions without FOUC
+        document.addEventListener('astro:before-swap', (ev) => {
+          const event = ev as Event & { newDocument?: Document };
+          if (event.newDocument) {
+            applyPrefsToDocument(event.newDocument);
+            delete event.newDocument.documentElement.dataset.miniPlayer;
+          }
+        });
+
+        // Delegated click for floating Exit Terminal button
+        document.addEventListener('click', (e) => {
+          const btn = e.target instanceof Element ? e.target.closest('#terminal-exit-btn') : null;
+          if (btn) setTerminal(false);
+        });
+
+        // Secret "terminal" keyword Easter egg (outside inputs/dialogs)
+        let keyBuffer = '';
+        let keyTimer: number | null = null;
+        document.addEventListener('keydown', (e) => {
+          if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return;
+          if (document.querySelector('dialog[open]')) return;
+          if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
+          keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-8);
+          if (keyTimer) window.clearTimeout(keyTimer);
+          keyTimer = window.setTimeout(() => { keyBuffer = ''; }, 1600);
+          if (keyBuffer === 'terminal') {
+            keyBuffer = '';
+            toggleTerminal();
+          }
+        });
+
+        // Delegated spotlight border glow for dark-mode cards
+        document.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse' || !document.documentElement.classList.contains('dark')) return;
+          const target = e.target instanceof Element ? e.target.closest<HTMLElement>('.spotlight-card') : null;
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+          target.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        }, { passive: true });
+
+        // Persistent global snowfall canvas
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         let rafId: number | null = null;
         let flakes: Array<{ x: number; y: number; r: number; vy: number; vx: number; drift: number; a: number }> = [];
 
+        const getCanvas = () => document.getElementById('global-snow-canvas') as HTMLCanvasElement | null;
+
         const resize = () => {
+          const canvas = getCanvas();
+          const ctx = canvas?.getContext('2d');
+          if (!canvas || !ctx) return;
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
           canvas.width = Math.floor(window.innerWidth * dpr);
           canvas.height = Math.floor(window.innerHeight * dpr);
-          ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         };
 
         const seedFlakes = () => {
@@ -110,10 +171,12 @@ const mainWidthClass = wide ? 'max-w-4xl' : 'max-w-3xl';
         };
 
         const tick = () => {
-          if (!ctx) return;
+          const canvas = getCanvas();
+          const ctx = canvas?.getContext('2d');
+          if (!canvas || !ctx) { rafId = null; return; }
           const w = window.innerWidth;
           const h = window.innerHeight;
-          const isDark = document.documentElement.classList.contains('dark');
+          const isDark = document.documentElement.classList.contains('dark') || document.documentElement.dataset.terminal === 'on';
           ctx.clearRect(0, 0, w, h);
           for (const f of flakes) {
             f.drift += 0.012;
@@ -133,6 +196,9 @@ const mainWidthClass = wide ? 'max-w-4xl' : 'max-w-3xl';
         };
 
         const syncSnow = () => {
+          const canvas = getCanvas();
+          const ctx = canvas?.getContext('2d');
+          if (!canvas) return;
           const active = document.documentElement.dataset.snow === 'on' && !reducedMotion.matches;
           if (active) {
             canvas.classList.remove('hidden');
@@ -153,7 +219,8 @@ const mainWidthClass = wide ? 'max-w-4xl' : 'max-w-3xl';
           if (document.documentElement.dataset.snow === 'on') resize();
         }, { passive: true });
         reducedMotion.addEventListener('change', syncSnow);
-        window.addEventListener('seal:snow-change', syncSnow);
+        window.addEventListener('seal:prefs-change', syncSnow);
+        document.addEventListener('astro:after-swap', syncSnow);
         syncSnow();
       }
     </script>

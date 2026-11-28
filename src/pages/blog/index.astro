@@ -53,34 +53,6 @@ const monthNames = getMonthNames(lang);
 </BaseLayout>
 
 <script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
-  const monthSelect = document.getElementById('month-select') as HTMLSelectElement;
-  const activeClass = ['border-zinc-900','dark:border-zinc-100','bg-zinc-900','dark:bg-zinc-100','text-white','dark:text-zinc-900'];
-  const inactiveClass = ['border-zinc-300','dark:border-zinc-700','text-zinc-600','dark:text-zinc-400'];
-
-  let activeYear = 'all';
-  let activeMonth = 'all';
-
-  function applyFilters() {
-    document.querySelectorAll<HTMLElement>('[data-year]').forEach(card => {
-      if (card.closest('#filter-bar')) return;
-      const yearMatch = activeYear === 'all' || card.dataset.year === activeYear;
-      const monthMatch = activeMonth === 'all' || card.dataset.month === activeMonth;
-      card.style.display = (yearMatch && monthMatch) ? '' : 'none';
-    });
-  }
-
-  buttons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      activeYear = btn.dataset.year!;
-      buttons.forEach(b => { b.classList.remove(...activeClass); b.classList.add(...inactiveClass); });
-      btn.classList.remove(...inactiveClass); btn.classList.add(...activeClass);
-      applyFilters();
-    });
-  });
-
-  monthSelect?.addEventListener('change', () => {
-    activeMonth = monthSelect.value;
-    applyFilters();
-  });
+  import { initBlogFilter } from '@/utils/blogFilter';
+  initBlogFilter();
 </script>

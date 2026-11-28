@@ -34,6 +34,7 @@ const postHref = (slug: string) => `/${lang}/blog/${slugBase(slug)}/`;
 ---
 
 <BlogPost
+  slug={slugBase(post.slug)}
   title={post.data.title}
   description={post.data.description}
   pubDate={post.data.pubDate}

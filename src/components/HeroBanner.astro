@@ -110,7 +110,7 @@ const eras = [
           aria-label={t('hero.snow')}
           title={t('hero.snow')}
           aria-pressed="false"
-          class="snow-toggle-btn inline-flex items-center justify-center w-5 h-5 rounded-full text-white/75 hover:text-white transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-300"
+          class="snow-toggle-btn inline-flex items-center justify-center w-5 h-5 rounded-full text-white/75 hover:text-white transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-300 cursor-pointer"
         >
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <line x1="12" y1="2" x2="12" y2="22"/>
@@ -130,7 +130,7 @@ const eras = [
               aria-label={era.label}
               title={era.label}
               aria-pressed="false"
-              class="era-dot w-3 h-3 rounded-full border border-white/40 transition-transform duration-150 hover:scale-125 focus:outline-none focus-visible:ring-1 focus-visible:ring-white"
+              class="era-dot w-3 h-3 rounded-full border border-white/40 transition-transform duration-150 hover:scale-125 focus:outline-none focus-visible:ring-1 focus-visible:ring-white cursor-pointer"
               style={`background-color:${era.color};`}
             ></button>
           ))}
@@ -157,7 +157,6 @@ const eras = [
 </script>
 
 <style>
-  /* Winter era (light mode: daytime transparent cottage windows) */
   .hero-banner {
     background-color: #3d7970;
     background-image:
@@ -168,7 +167,6 @@ const eras = [
     background-position: 0 0, center;
   }
 
-  /* Winter era (dark mode: half the cottages glow warm amber at dusk) */
   :global(html.dark[data-era="winter"]) .hero-banner {
     background-image:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='104' viewBox='0 0 224 104'%3E%3Cg transform='translate(15 12) scale(1.1)'%3E%3Ccircle cx='12' cy='15.7' r='6.2' fill='%23fbbf24' fill-opacity='0.18'/%3E%3Cg fill='%23153d30' fill-opacity='0.34'%3E%3Cpath d='M1.8 11.4L5.5 8.1V4.8h2.6v1.1L12 2.5l10.2 8.9-1.3 1.5L12 5.2l-8.9 7.7z'/%3E%3Cpath fill-rule='evenodd' d='M12 6.7L19 12.8V20.7Q19 21.4 18.2 21.4Q12 20.1 5.8 21.4Q5 21.4 5 20.7V12.8ZM8.8 12.5h2.6v2.6H8.8zM12.6 12.5h2.6v2.6h-2.6zM8.8 16.3h2.6v2.6H8.8zM12.6 16.3h2.6v2.6h-2.6z'/%3E%3C/g%3E%3Cg fill='%23fde68a' fill-opacity='0.78'%3E%3Crect x='8.8' y='12.5' width='2.6' height='2.6' rx='0.3'/%3E%3Crect x='12.6' y='12.5' width='2.6' height='2.6' rx='0.3'/%3E%3Crect x='8.8' y='16.3' width='2.6' height='2.6' rx='0.3'/%3E%3Crect x='12.6' y='16.3' width='2.6' height='2.6' rx='0.3'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(71 64) scale(1.1)' fill='%23153d30' fill-opacity='0.30'%3E%3Cpath d='M1.8 11.4L5.5 8.1V4.8h2.6v1.1L12 2.5l10.2 8.9-1.3 1.5L12 5.2l-8.9 7.7z'/%3E%3Cpath fill-rule='evenodd' d='M12 6.7L19 12.8V20.7Q19 21.4 18.2 21.4Q12 20.1 5.8 21.4Q5 21.4 5 20.7V12.8ZM8.8 12.5h2.6v2.6H8.8zM12.6 12.5h2.6v2.6h-2.6zM8.8 16.3h2.6v2.6H8.8zM12.6 16.3h2.6v2.6h-2.6z'/%3E%3C/g%3E%3Cg transform='translate(127 12) scale(1.1)' fill='%23153d30' fill-opacity='0.30'%3E%3Cpath d='M1.8 11.4L5.5 8.1V4.8h2.6v1.1L12 2.5l10.2 8.9-1.3 1.5L12 5.2l-8.9 7.7z'/%3E%3Cpath fill-rule='evenodd' d='M12 6.7L19 12.8V20.7Q19 21.4 18.2 21.4Q12 20.1 5.8 21.4Q5 21.4 5 20.7V12.8ZM8.8 12.5h2.6v2.6H8.8zM12.6 12.5h2.6v2.6h-2.6zM8.8 16.3h2.6v2.6H8.8zM12.6 16.3h2.6v2.6h-2.6z'/%3E%3C/g%3E%3Cg transform='translate(183 64) scale(1.1)'%3E%3Ccircle cx='12' cy='15.7' r='6.2' fill='%23fbbf24' fill-opacity='0.18'/%3E%3Cg fill='%23153d30' fill-opacity='0.34'%3E%3Cpath d='M1.8 11.4L5.5 8.1V4.8h2.6v1.1L12 2.5l10.2 8.9-1.3 1.5L12 5.2l-8.9 7.7z'/%3E%3Cpath fill-rule='evenodd' d='M12 6.7L19 12.8V20.7Q19 21.4 18.2 21.4Q12 20.1 5.8 21.4Q5 21.4 5 20.7V12.8ZM8.8 12.5h2.6v2.6H8.8zM12.6 12.5h2.6v2.6h-2.6zM8.8 16.3h2.6v2.6H8.8zM12.6 16.3h2.6v2.6h-2.6z'/%3E%3C/g%3E%3Cg fill='%23fde68a' fill-opacity='0.78'%3E%3Crect x='8.8' y='12.5' width='2.6' height='2.6' rx='0.3'/%3E%3Crect x='12.6' y='12.5' width='2.6' height='2.6' rx='0.3'/%3E%3Crect x='8.8' y='16.3' width='2.6' height='2.6' rx='0.3'/%3E%3Crect x='12.6' y='16.3' width='2.6' height='2.6' rx='0.3'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
@@ -176,7 +174,6 @@ const eras = [
     background-size: 224px 104px, 100% 100%;
   }
 
-  /* Historical Summer era */
   :global(html[data-era="summer"]) .hero-banner {
     background-color: #974969;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Ctext x='8' y='28' font-size='18' opacity='0.25'%3E%F0%9F%8C%B4%3C/text%3E%3Ctext x='44' y='60' font-size='16' opacity='0.2'%3E%F0%9F%8C%BA%3C/text%3E%3Ctext x='2' y='68' font-size='13' opacity='0.18'%3E%F0%9F%8C%B4%3C/text%3E%3Ctext x='56' y='22' font-size='14' opacity='0.2'%3E%E2%98%80%EF%B8%8F%3C/text%3E%3C/svg%3E");
@@ -185,7 +182,6 @@ const eras = [
     background-position: 0 0;
   }
 
-  /* Historical Pirate era */
   :global(html[data-era="pirate"]) .hero-banner {
     background-color: #2d6da3;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Ctext x='8' y='28' font-size='18' opacity='0.25'%3E%E2%9B%B5%3C/text%3E%3Ctext x='44' y='60' font-size='16' opacity='0.2'%3E%E2%9A%93%3C/text%3E%3Ctext x='2' y='68' font-size='13' opacity='0.18'%3E%E2%9B%B5%3C/text%3E%3Ctext x='56' y='22' font-size='14' opacity='0.2'%3E%E2%9A%93%3C/text%3E%3C/svg%3E");
@@ -194,7 +190,6 @@ const eras = [
     background-position: 0 0;
   }
 
-  /* Historical Spring era */
   :global(html[data-era="spring"]) .hero-banner {
     background-color: #e8548a;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Ctext x='8' y='28' font-size='18' opacity='0.25'%3E%F0%9F%8C%B8%3C/text%3E%3Ctext x='44' y='60' font-size='16' opacity='0.2'%3E%F0%9F%8C%B7%3C/text%3E%3Ctext x='2' y='68' font-size='13' opacity='0.18'%3E%E2%9C%BF%3C/text%3E%3Ctext x='56' y='22' font-size='14' opacity='0.2'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E");
@@ -207,7 +202,6 @@ const eras = [
     text-shadow: 0 1px 2px rgba(18, 48, 39, 0.35);
   }
 
-  /* Gentle snow strictly inside hero (winter era only) */
   :global(html:not([data-era="winter"])) .hero-snow {
     display: none;
   }
@@ -224,7 +218,6 @@ const eras = [
     100% { transform: translate3d(-4px, 195px, 0); }
   }
 
-  /* Active states inside glass pill */
   .era-dot[aria-pressed="true"] {
     box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.95);
     transform: scale(1.15);
@@ -234,7 +227,6 @@ const eras = [
     background: rgba(255, 255, 255, 0.14);
   }
 
-  /* Avatar snow-globe wobble & burst */
   .hero-avatar-btn.is-shaking {
     animation: snow-globe-wobble 460ms ease-in-out;
   }
@@ -267,101 +259,111 @@ const eras = [
 </style>
 
 <script>
-  const avatarMap: Record<string, string> = {
-    winter: '/avatars/avatarNewYear.jpg',
-    summer: '/avatars/avatarSummer.png',
-    pirate: '/avatars/avatarPirate.jpg',
-    spring: '/avatars/avatarApril26.jpg',
-  };
+  import { ERA_AVATARS, setEra, toggleSnow, type EraMode } from '@/utils/prefs';
+  import { playAvatarChime } from '@/utils/sfx';
 
-  const root = document.documentElement;
-  const avatarImg = document.getElementById('hero-avatar-img') as HTMLImageElement | null;
-  const eraButtons = document.querySelectorAll<HTMLButtonElement>('[data-era-btn]');
-  const snowBtn = document.getElementById('hero-snow-btn') as HTMLButtonElement | null;
-
-  const syncEraUI = () => {
-    const current = root.dataset.era || 'winter';
-    eraButtons.forEach(btn => {
-      btn.setAttribute('aria-pressed', String(btn.dataset.eraBtn === current));
-    });
-    if (avatarImg && avatarMap[current] && avatarImg.getAttribute('src') !== avatarMap[current]) {
-      avatarImg.setAttribute('src', avatarMap[current]);
-    }
-  };
-
-  eraButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const next = btn.dataset.eraBtn;
-      if (!next || !avatarMap[next]) return;
-      root.dataset.era = next;
-      localStorage.setItem('seal-era', next);
-      syncEraUI();
-    });
-  });
-
-  const syncSnowUI = () => {
-    const on = root.dataset.snow === 'on';
-    snowBtn?.setAttribute('aria-pressed', String(on));
-  };
-
-  snowBtn?.addEventListener('click', () => {
-    const next = root.dataset.snow === 'on' ? 'off' : 'on';
-    root.dataset.snow = next;
-    localStorage.setItem('seal-snow', next);
-    syncSnowUI();
-    window.dispatchEvent(new CustomEvent('seal:snow-change'));
-  });
-
-  syncEraUI();
-  syncSnowUI();
-
-  // Interactive snow globe click on avatar
-  const avatarBtn = document.getElementById('hero-avatar-btn');
-  const burstLayer = document.getElementById('hero-burst-layer');
-  const quipEl = document.getElementById('hero-quip');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let heroAc: AbortController | null = null;
   let quipIdx = 0;
   let quipTimer: number | null = null;
 
-  avatarBtn?.addEventListener('click', () => {
-    if (!reducedMotion.matches) {
-      avatarBtn.classList.remove('is-shaking');
-      void avatarBtn.offsetWidth;
-      avatarBtn.classList.add('is-shaking');
+  function teardownHero() {
+    heroAc?.abort();
+    heroAc = null;
+    if (quipTimer) {
+      window.clearTimeout(quipTimer);
+      quipTimer = null;
+    }
+  }
 
-      if (burstLayer) {
-        const colors = ['#ffffff', '#fde68a', '#bae6fd', '#a7f3d0'];
-        for (let i = 0; i < 12; i++) {
-          const dot = document.createElement('span');
-          dot.className = 'hero-burst-dot';
-          const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.3;
-          const dist = 42 + Math.random() * 24;
-          dot.style.setProperty('--dx', `${Math.round(Math.cos(angle) * dist)}px`);
-          dot.style.setProperty('--dy', `${Math.round(Math.sin(angle) * dist)}px`);
-          dot.style.background = colors[i % colors.length];
-          burstLayer.appendChild(dot);
-          window.setTimeout(() => dot.remove(), 700);
+  function initHero() {
+    teardownHero();
+    const avatarBtn = document.getElementById('hero-avatar-btn');
+    if (!avatarBtn) return;
+
+    heroAc = new AbortController();
+    const { signal } = heroAc;
+    const root = document.documentElement;
+    const avatarImg = document.getElementById('hero-avatar-img') as HTMLImageElement | null;
+    const eraButtons = document.querySelectorAll<HTMLButtonElement>('[data-era-btn]');
+    const snowBtn = document.getElementById('hero-snow-btn') as HTMLButtonElement | null;
+    const burstLayer = document.getElementById('hero-burst-layer');
+    const quipEl = document.getElementById('hero-quip');
+
+    const syncUI = () => {
+      const currentEra = (root.dataset.era || 'winter') as EraMode;
+      eraButtons.forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.eraBtn === currentEra));
+      });
+      if (avatarImg && ERA_AVATARS[currentEra] && avatarImg.getAttribute('src') !== ERA_AVATARS[currentEra]) {
+        avatarImg.setAttribute('src', ERA_AVATARS[currentEra]);
+      }
+      snowBtn?.setAttribute('aria-pressed', String(root.dataset.snow === 'on'));
+    };
+
+    eraButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.eraBtn as EraMode | undefined;
+        if (next) setEra(next);
+      }, { signal });
+    });
+
+    snowBtn?.addEventListener('click', () => {
+      toggleSnow();
+    }, { signal });
+
+    window.addEventListener('seal:prefs-change', syncUI, { signal });
+    syncUI();
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    avatarBtn.addEventListener('click', () => {
+      playAvatarChime();
+
+      if (!reducedMotion.matches) {
+        avatarBtn.classList.remove('is-shaking');
+        void avatarBtn.offsetWidth;
+        avatarBtn.classList.add('is-shaking');
+
+        if (burstLayer) {
+          const colors = ['#ffffff', '#fde68a', '#bae6fd', '#a7f3d0'];
+          for (let i = 0; i < 12; i++) {
+            const dot = document.createElement('span');
+            dot.className = 'hero-burst-dot';
+            const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.3;
+            const dist = 42 + Math.random() * 24;
+            dot.style.setProperty('--dx', `${Math.round(Math.cos(angle) * dist)}px`);
+            dot.style.setProperty('--dy', `${Math.round(Math.sin(angle) * dist)}px`);
+            dot.style.background = colors[i % colors.length];
+            burstLayer.appendChild(dot);
+            window.setTimeout(() => dot.remove(), 700);
+          }
         }
       }
-    }
 
-    if (quipEl) {
-      try {
-        const list = JSON.parse(quipEl.dataset.quips || '[]') as string[];
-        if (list.length) {
-          quipEl.textContent = list[quipIdx % list.length];
-          quipIdx += 1;
-          quipEl.classList.remove('opacity-0');
-          quipEl.classList.add('opacity-100');
-          if (quipTimer) window.clearTimeout(quipTimer);
-          quipTimer = window.setTimeout(() => {
-            quipEl.classList.remove('opacity-100');
-            quipEl.classList.add('opacity-0');
-          }, 2600);
+      if (quipEl) {
+        try {
+          const list = JSON.parse(quipEl.dataset.quips || '[]') as string[];
+          if (list.length) {
+            quipEl.textContent = list[quipIdx % list.length];
+            quipIdx += 1;
+            quipEl.classList.remove('opacity-0');
+            quipEl.classList.add('opacity-100');
+            if (quipTimer) window.clearTimeout(quipTimer);
+            quipTimer = window.setTimeout(() => {
+              quipEl.classList.remove('opacity-100');
+              quipEl.classList.add('opacity-0');
+            }, 2600);
+          }
+        } catch {
+          // ignore
         }
-      } catch {
-        // ignore
       }
-    }
-  });
+    }, { signal });
+  }
+
+  if (!(window as unknown as { __sealHeroHooked?: boolean }).__sealHeroHooked) {
+    (window as unknown as { __sealHeroHooked?: boolean }).__sealHeroHooked = true;
+    document.addEventListener('astro:before-swap', teardownHero);
+    document.addEventListener('astro:page-load', initHero);
+  }
+  initHero();
 </script>

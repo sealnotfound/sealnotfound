@@ -1,15 +1,71 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { defaultLang, type Lang } from '@/i18n/index';
+
+const allPosts = (await getCollection('blog')).filter(p => !p.data.draft);
+const langs: Lang[] = ['en', 'ru', 'uk', 'de'];
+const urlsByLang: Record<Lang, string[]> = { en: [], ru: [], uk: [], de: [] };
+for (const l of langs) {
+  const base = l === defaultLang ? '' : `/${l}`;
+  urlsByLang[l] = allPosts
+    .filter(p => p.slug.startsWith(`${l}/`))
+    .map(p => `${base}/blog/${p.slug.replace(`${l}/`, '')}`);
+}
 ---
 
 <BaseLayout title="404 // SEAL_NOT_FOUND">
-  <section class="py-12 sm:py-20 flex flex-col items-center text-center">
-    <div class="w-40 h-40 sm:w-48 sm:h-48 mb-6 flex items-center justify-center">
-      <img
-        src="/icons/icon-512.jpg"
-        alt="Seal not found"
-        class="w-full h-full object-contain brightness-110 contrast-125 mix-blend-multiply dark:invert dark:brightness-110 dark:contrast-125 dark:mix-blend-screen select-none"
-      />
+  <section
+    id="not-found-root"
+    data-urls={JSON.stringify(urlsByLang)}
+    class="py-10 sm:py-16 flex flex-col items-center text-center"
+  >
+    <div class="relative mb-6">
+      <button
+        id="nf-seal-btn"
+        type="button"
+        aria-label="Poke the seal"
+        title="Click me"
+        class="nf-seal-btn relative block w-48 h-44 sm:w-56 sm:h-52 text-zinc-900 dark:text-zinc-100 cursor-pointer bg-transparent border-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-2xl"
+      >
+        <svg viewBox="0 0 220 190" fill="none" class="w-full h-full overflow-visible" aria-hidden="true">
+          <!-- Main contour body, flippers & split tail matching icon-512.jpg -->
+          <path
+            d="M44 134 C29 138 22 145 26 149 C34 153 50 147 62 142 C72 149 87 148 93 139 C96 135 97 128 96 123 C106 136 122 144 140 144 C155 144 166 139 175 130 C182 135 190 133 190 125 C190 119 183 115 178 113 C186 106 190 95 184 90 C178 85 166 95 159 107 C146 104 135 95 127 83 C121 63 110 47 89 45 C65 43 49 59 46 86 C45 102 45 120 44 134 Z"
+            stroke="currentColor"
+            stroke-width="4.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <!-- Front right flipper overlap line -->
+          <path
+            d="M66 123 C68 134 77 144 88 144"
+            stroke="currentColor"
+            stroke-width="4.4"
+            stroke-linecap="round"
+          />
+          <!-- Floor lines -->
+          <path d="M52 162 L85 162" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M126 158 L149 158" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+          <!-- Iconic little sweat/bubble mark -->
+          <path d="M124 44 C129 41 134 45 130 50 C127 52 123 50 123 48" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+
+          <!-- Eyes (solid dots that gently follow the cursor) -->
+          <g id="nf-seal-eyes">
+            <circle cx="66" cy="76" r="4.2" fill="currentColor"/>
+            <circle cx="96" cy="74" r="4.2" fill="currentColor"/>
+          </g>
+
+          <!-- Triangle nose & mouth -->
+          <path d="M76 83 Q81 80 86 83 L81 90 Z" fill="currentColor"/>
+          <path d="M81 89 L81 94 M74 96 Q78 99 81 94 Q84 99 88 96" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Whiskers -->
+          <path d="M56 85 L68 87 M55 94 L67 93" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          <path d="M94 86 L107 84 M95 93 L107 94" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div id="nf-bubbles" class="pointer-events-none absolute inset-0 overflow-visible" aria-hidden="true"></div>
     </div>
 
     <p class="font-mono text-xs sm:text-sm uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-2">
@@ -24,7 +80,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
       The link may be outdated or moved. Head back to the front page or browse all notes.
     </p>
 
-    <div class="flex flex-wrap items-center justify-center gap-3">
+    <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
       <a
         id="nf-home"
         href="/"
@@ -39,6 +95,13 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
       >
         Articles
       </a>
+      <button
+        id="nf-random"
+        type="button"
+        class="px-4 py-2 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-sm font-medium hover:border-amber-500 hover:bg-amber-500/20 transition-colors cursor-pointer"
+      >
+        Random article
+      </button>
       <a
         id="nf-search"
         href="/search"
@@ -50,17 +113,67 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
   </section>
 </BaseLayout>
 
-<script is:inline>
-  (function () {
+<style>
+  .nf-seal-btn.is-hopping {
+    animation: seal-hop 460ms cubic-bezier(0.25, 1.4, 0.5, 1);
+  }
+  @keyframes seal-hop {
+    0%, 100% { transform: translateY(0) scale(1); }
+    35% { transform: translateY(-14px) scale(1.04, 0.96); }
+    65% { transform: translateY(2px) scale(0.98, 1.02); }
+  }
+  :global(.nf-bubble) {
+    position: absolute;
+    border-radius: 9999px;
+    border: 2px solid currentColor;
+    pointer-events: none;
+    animation: bubble-rise 900ms ease-out forwards;
+  }
+  @keyframes bubble-rise {
+    0% { transform: translate(0, 0) scale(0.4); opacity: 0.85; }
+    100% { transform: translate(var(--bx), -56px) scale(1.1); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nf-seal-btn.is-hopping { animation: none; }
+  }
+</style>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+  import { playSealBloop } from '@/utils/sfx';
+
+  let nfAc: AbortController | null = null;
+
+  function teardown404() {
+    nfAc?.abort();
+    nfAc = null;
+  }
+
+  function init404() {
+    teardown404();
+    const root = document.getElementById('not-found-root');
+    if (!root) return;
+
+    nfAc = new AbortController();
+    const { signal } = nfAc;
+
     const match = window.location.pathname.match(/^\/(ru|uk|de)(\/|$)/);
-    if (!match) return;
-    const lang = match[1];
-    const copy = {
+    const lang = (match ? match[1] : 'en') as 'en' | 'ru' | 'uk' | 'de';
+    const copyMap = {
+      en: {
+        title: 'This page slipped under the ice.',
+        desc: 'The link may be outdated or moved. Head back to the front page or browse all notes.',
+        home: 'Home',
+        articles: 'Articles',
+        random: 'Random article',
+        search: 'Search',
+      },
       ru: {
         title: 'Страница ушла под лёд.',
         desc: 'Ссылка могла устареть или переехать. Вернитесь на главную или откройте список статей.',
         home: 'Главная',
         articles: 'Статьи',
+        random: 'Случайная статья',
         search: 'Поиск',
       },
       uk: {
@@ -68,6 +181,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
         desc: 'Посилання могло застаріти або переїхати. Поверніться на головну або відкрийте список статей.',
         home: 'Головна',
         articles: 'Статті',
+        random: 'Випадкова стаття',
         search: 'Пошук',
       },
       de: {
@@ -75,20 +189,90 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
         desc: 'Der Link ist möglicherweise veraltet oder verschoben. Zurück zur Startseite oder zu allen Artikeln.',
         home: 'Start',
         articles: 'Artikel',
+        random: 'Zufälliger Artikel',
         search: 'Suche',
       },
-    }[lang];
-    if (!copy) return;
+    };
+    const copy = copyMap[lang];
+    const base = lang === 'en' ? '' : `/${lang}`;
     document.documentElement.lang = lang;
-    const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
-    const setHref = (id, href) => { const el = document.getElementById(id); if (el) el.setAttribute('href', href); };
+
+    const setText = (id: string, text: string) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+    const setHref = (id: string, href: string) => { const el = document.getElementById(id); if (el) el.setAttribute('href', href); };
     setText('nf-title', copy.title);
     setText('nf-desc', copy.desc);
     setText('nf-home', copy.home);
     setText('nf-articles', copy.articles);
+    setText('nf-random', copy.random);
     setText('nf-search', copy.search);
-    setHref('nf-home', `/${lang}/`);
-    setHref('nf-articles', `/${lang}/blog`);
-    setHref('nf-search', `/${lang}/search`);
-  })();
+    setHref('nf-home', `${base}/`);
+    setHref('nf-articles', `${base}/blog`);
+    setHref('nf-search', `${base}/search`);
+
+    // Random article button (instant from build-time list)
+    const randomBtn = document.getElementById('nf-random');
+    randomBtn?.addEventListener('click', () => {
+      try {
+        const urlsByLang = JSON.parse(root.dataset.urls || '{}') as Record<string, string[]>;
+        const list = urlsByLang[lang] || urlsByLang.en || [];
+        if (list.length) {
+          const pick = list[Math.floor(Math.random() * list.length)];
+          void navigate(pick);
+        }
+      } catch {
+        // ignore
+      }
+    }, { signal });
+
+    // Gentle cursor-tracking eyes
+    const sealBtn = document.getElementById('nf-seal-btn');
+    const eyesGroup = document.getElementById('nf-seal-eyes');
+    const bubblesLayer = document.getElementById('nf-bubbles');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    if (sealBtn && eyesGroup) {
+      window.addEventListener('pointermove', (e) => {
+        if (reduced.matches || e.pointerType !== 'mouse') return;
+        const rect = sealBtn.getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.38;
+        const cy = rect.top + rect.height * 0.40;
+        const angle = Math.atan2(e.clientY - cy, e.clientX - cx);
+        const dist = Math.min(2.6, Math.hypot(e.clientX - cx, e.clientY - cy) / 70);
+        const dx = (Math.cos(angle) * dist).toFixed(2);
+        const dy = (Math.sin(angle) * dist).toFixed(2);
+        eyesGroup.setAttribute('transform', `translate(${dx} ${dy})`);
+      }, { passive: true, signal });
+    }
+
+    // Poke the seal: hop + bubbles + subtle bloop
+    sealBtn?.addEventListener('click', () => {
+      playSealBloop();
+      if (reduced.matches) return;
+      sealBtn.classList.remove('is-hopping');
+      void sealBtn.offsetWidth;
+      sealBtn.classList.add('is-hopping');
+
+      if (bubblesLayer) {
+        for (let i = 0; i < 5; i++) {
+          const b = document.createElement('span');
+          const size = 6 + Math.round(Math.random() * 6);
+          b.className = 'nf-bubble text-zinc-700 dark:text-amber-300/80';
+          b.style.width = `${size}px`;
+          b.style.height = `${size}px`;
+          b.style.left = `${38 + Math.round(Math.random() * 24)}%`;
+          b.style.top = `${26 + Math.round(Math.random() * 14)}%`;
+          b.style.setProperty('--bx', `${Math.round((Math.random() - 0.5) * 38)}px`);
+          bubblesLayer.appendChild(b);
+          window.setTimeout(() => b.remove(), 920);
+        }
+      }
+    }, { signal });
+  }
+
+  if (!(window as unknown as { __seal404Hooked?: boolean }).__seal404Hooked) {
+    (window as unknown as { __seal404Hooked?: boolean }).__seal404Hooked = true;
+    document.addEventListener('astro:before-swap', teardown404);
+    document.addEventListener('astro:page-load', init404);
+  }
+  init404();
 </script>
