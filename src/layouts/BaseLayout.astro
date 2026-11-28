@@ -220,7 +220,10 @@ const mainWidthClass = wide ? 'max-w-4xl' : 'max-w-3xl';
         }, { passive: true });
         reducedMotion.addEventListener('change', syncSnow);
         window.addEventListener('seal:prefs-change', syncSnow);
-        document.addEventListener('astro:after-swap', syncSnow);
+        document.addEventListener('astro:after-swap', () => {
+          (window as unknown as { __sealSwapped?: boolean }).__sealSwapped = true;
+          syncSnow();
+        });
         syncSnow();
       }
     </script>

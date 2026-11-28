@@ -80,18 +80,32 @@ const bulbs = [
 
 <header class="border-b border-zinc-200 dark:border-zinc-800 relative z-50">
   <div class="relative">
-    <div class="relative max-w-4xl mx-auto px-5 h-14 flex items-center justify-between">
-      <a href={`${base}/`} translate="no" class="relative inline-flex items-center notranslate font-mono font-medium text-amber-500 dark:text-amber-400 tracking-tight hover:text-amber-400 dark:hover:text-amber-300 transition-colors">
-        <svg class="seal-santa-hat pointer-events-none absolute -top-2 -left-1.5 w-4 h-3 -rotate-12" viewBox="0 0 24 18" fill="none" aria-hidden="true">
-          <path d="M4 13C5 5.5 11.5 2 18.5 5.5C15 7.2 14.5 9.5 15 13H4Z" fill="#15803d"/>
-          <path d="M4 13C5.2 6.8 10 3.6 15.8 4.8C12 6.4 10.6 9 10.8 13H4Z" fill="#16a34a"/>
-          <rect x="2.2" y="12.2" width="14.2" height="3.2" rx="1.6" fill="#f8fafc"/>
-          <circle cx="19.2" cy="6.2" r="2.4" fill="#f8fafc"/>
-        </svg>
-        Seal
-      </a>
+    <div class="relative max-w-4xl mx-auto px-5 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <a href={`${base}/`} translate="no" class="relative inline-flex items-center shrink-0 notranslate font-mono font-medium text-amber-500 dark:text-amber-400 tracking-tight hover:text-amber-400 dark:hover:text-amber-300 transition-colors">
+          <svg class="seal-santa-hat pointer-events-none absolute -top-2 -left-1.5 w-4 h-3 -rotate-12" viewBox="0 0 24 18" fill="none" aria-hidden="true">
+            <path d="M4 13C5 5.5 11.5 2 18.5 5.5C15 7.2 14.5 9.5 15 13H4Z" fill="#15803d"/>
+            <path d="M4 13C5.2 6.8 10 3.6 15.8 4.8C12 6.4 10.6 9 10.8 13H4Z" fill="#16a34a"/>
+            <rect x="2.2" y="12.2" width="14.2" height="3.2" rx="1.6" fill="#f8fafc"/>
+            <circle cx="19.2" cy="6.2" r="2.4" fill="#f8fafc"/>
+          </svg>
+          Seal
+        </a>
 
-      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div
+          id="market-session-status"
+          translate="no"
+          class="notranslate inline-flex items-center gap-1.5 pl-2.5 sm:pl-3 border-l border-zinc-200 dark:border-zinc-800 text-[11px] font-mono leading-none tracking-tight text-zinc-500 dark:text-zinc-400 whitespace-nowrap shrink-0 cursor-default select-none"
+          title="TOKYO 09:00–15:30 JST · LONDON 08:00–16:30 · NY 09:30–16:00 ET"
+        >
+          <span id="market-session-dot" class="w-1.5 h-1.5 rounded-full shrink-0 bg-zinc-400 dark:bg-zinc-600"></span>
+          <span id="market-session-short" class="md:hidden">—</span>
+          <span id="market-session-label" class="hidden md:inline">—</span>
+          <span id="market-session-eta" class="hidden md:inline tabular-nums text-zinc-400 dark:text-zinc-500"></span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
         <!-- Desktop nav -->
         <nav class="hidden sm:flex items-center gap-6 mr-1">
           {navLinks.map(({ href, label }) => (
@@ -303,8 +317,11 @@ const bulbs = [
 <script>
   import { toggleTheme } from '@/utils/prefs';
   import { playBulbClick, playGarlandFinale } from '@/utils/sfx';
+  import { computeMarketStatus } from '@/utils/sessions';
 
   let headerAc: AbortController | null = null;
+  let initializedHeaderEl: HTMLElement | null = null;
+  let sessionTimer: number | null = null;
   let finaleTimers: number[] = [];
   let finaleRunning = false;
   let sparkOverlay: HTMLDivElement | null = null;
@@ -312,6 +329,11 @@ const bulbs = [
   function teardownHeader() {
     headerAc?.abort();
     headerAc = null;
+    initializedHeaderEl = null;
+    if (sessionTimer !== null) {
+      window.clearInterval(sessionTimer);
+      sessionTimer = null;
+    }
     finaleTimers.forEach(id => window.clearTimeout(id));
     finaleTimers = [];
     finaleRunning = false;
@@ -382,9 +404,41 @@ const bulbs = [
   }
 
   function initHeader() {
+    const headerEl = document.querySelector<HTMLElement>('header');
+    if (!headerEl) {
+      teardownHeader();
+      return;
+    }
+    if (headerEl === initializedHeaderEl) return;
     teardownHeader();
+    initializedHeaderEl = headerEl;
     headerAc = new AbortController();
     const { signal } = headerAc;
+
+    // Live trading session indicator (Tokyo / London / NY RTH)
+    const sessionWrap = document.getElementById('market-session-status');
+    const sessionDot = document.getElementById('market-session-dot');
+    const sessionShort = document.getElementById('market-session-short');
+    const sessionLabel = document.getElementById('market-session-label');
+    const sessionEta = document.getElementById('market-session-eta');
+
+    const renderSession = () => {
+      if (!sessionWrap || !sessionDot || !sessionShort || !sessionLabel || !sessionEta) return;
+      const { label, shortLabel, live, etaText, tooltip } = computeMarketStatus(new Date());
+      sessionShort.textContent = shortLabel;
+      sessionLabel.textContent = label;
+      sessionEta.textContent = etaText;
+      sessionWrap.title = tooltip;
+      sessionDot.className = live
+        ? 'w-1.5 h-1.5 rounded-full shrink-0 bg-emerald-500 motion-safe:animate-pulse'
+        : 'w-1.5 h-1.5 rounded-full shrink-0 bg-zinc-400 dark:bg-zinc-600';
+    };
+
+    renderSession();
+    sessionTimer = window.setInterval(renderSession, 30000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') renderSession();
+    }, { signal });
 
     document.getElementById('theme-toggle')?.addEventListener('click', () => {
       toggleTheme();

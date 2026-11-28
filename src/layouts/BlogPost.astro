@@ -82,8 +82,7 @@ const coverKey = slug ? slug.replace(/[^a-zA-Z0-9_-]/g, '-') : '';
             </select>
           </label>
         </div>
-        <audio controls preload="metadata" class="w-full h-10 rounded-lg">
-          <source src={audioSrc} type="audio/mpeg" />
+        <audio controls preload="metadata" src={audioSrc} class="w-full">
           {t('audio.unsupported')}
         </audio>
       </div>
@@ -290,18 +289,20 @@ const coverKey = slug ? slug.replace(/[^a-zA-Z0-9_-]/g, '-') : '';
 
 <script>
   let postAc: AbortController | null = null;
+  let initializedArticleEl: HTMLElement | null = null;
   let audioObserver: IntersectionObserver | null = null;
-  let activeAudioEl: HTMLAudioElement | null = null;
+  let activeMediaEls: HTMLMediaElement[] = [];
 
   function teardownBlogPost() {
     postAc?.abort();
     postAc = null;
+    initializedArticleEl = null;
     audioObserver?.disconnect();
     audioObserver = null;
-    if (activeAudioEl) {
-      try { activeAudioEl.pause(); } catch {}
-      activeAudioEl = null;
+    for (const media of activeMediaEls) {
+      try { media.pause(); } catch {}
     }
+    activeMediaEls = [];
     delete document.documentElement.dataset.miniPlayer;
   }
 
@@ -312,13 +313,39 @@ const coverKey = slug ? slug.replace(/[^a-zA-Z0-9_-]/g, '-') : '';
     return `${m}:${String(s).padStart(2, '0')}`;
   }
 
+  function hydrateMediaAfterSwap(media: HTMLMediaElement, viaSwap: boolean) {
+    const directSrc = media.getAttribute('src');
+    const hasSourceChild = Boolean(media.querySelector('source[src]'));
+    if (!directSrc && !hasSourceChild) return;
+    if (!media.paused || media.currentTime > 0 || (media.error && media.currentSrc)) return;
+    const isStuck =
+      !media.currentSrc ||
+      media.networkState === HTMLMediaElement.NETWORK_EMPTY ||
+      media.networkState === HTMLMediaElement.NETWORK_NO_SOURCE ||
+      (viaSwap && media.readyState === HTMLMediaElement.HAVE_NOTHING && media.networkState === HTMLMediaElement.NETWORK_IDLE);
+    if (isStuck) {
+      if (directSrc) media.src = new URL(directSrc, window.location.href).href;
+      media.load();
+    }
+  }
+
   function initBlogPost() {
-    teardownBlogPost();
     const articleEl = document.querySelector<HTMLElement>('article[data-post-article]');
-    if (!articleEl) return;
+    if (!articleEl) {
+      teardownBlogPost();
+      return;
+    }
+    if (articleEl === initializedArticleEl) return;
+    teardownBlogPost();
+    initializedArticleEl = articleEl;
 
     postAc = new AbortController();
     const { signal } = postAc;
+
+    // Re-hydrate <audio> and embedded <video> elements after Astro ViewTransitions DOMParser swaps (WebKit/Firefox)
+    const viaSwap = Boolean((window as unknown as { __sealSwapped?: boolean }).__sealSwapped);
+    activeMediaEls = Array.from(articleEl.querySelectorAll<HTMLMediaElement>('audio, video'));
+    activeMediaEls.forEach(media => hydrateMediaAfterSwap(media, viaSwap));
 
     // 1. Collect headings BEFORE injecting '#' copy-link anchor buttons
     const rawHeadings = Array.from(articleEl.querySelectorAll<HTMLHeadingElement>('.prose h2, .prose h3'));
@@ -478,7 +505,6 @@ const coverKey = slug ? slug.replace(/[^a-zA-Z0-9_-]/g, '-') : '';
     const speedSelect = playerWrap?.querySelector<HTMLSelectElement>('[data-audio-speed]') ?? null;
 
     if (audio && speedSelect) {
-      activeAudioEl = audio;
       const miniBar = document.getElementById('mini-audio-bar');
       const miniToggle = document.getElementById('mini-audio-toggle');
       const iconPlay = document.getElementById('mini-icon-play');
@@ -491,7 +517,7 @@ const coverKey = slug ? slug.replace(/[^a-zA-Z0-9_-]/g, '-') : '';
       const miniClose = document.getElementById('mini-audio-close');
 
       const speeds = [0.5, 1, 1.2, 1.5, 1.7, 2];
-      let hasStarted = false;
+      let hasStarted = !audio.paused || audio.currentTime > 0;
       let mainVisible = true;
       let dismissed = false;
 
@@ -552,9 +578,15 @@ const coverKey = slug ? slug.replace(/[^a-zA-Z0-9_-]/g, '-') : '';
       audio.addEventListener('ratechange', syncSpeedUI, { signal });
       audio.addEventListener('timeupdate', syncProgress, { signal });
       audio.addEventListener('loadedmetadata', syncProgress, { signal });
+      audio.addEventListener('durationchange', syncProgress, { signal });
 
       miniToggle?.addEventListener('click', () => {
         if (audio.paused) {
+          if (!audio.currentSrc || audio.networkState === HTMLMediaElement.NETWORK_EMPTY || audio.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+            const directSrc = audio.getAttribute('src');
+            if (directSrc) audio.src = new URL(directSrc, window.location.href).href;
+            audio.load();
+          }
           audio.play().catch(() => {});
         } else {
           audio.pause();
