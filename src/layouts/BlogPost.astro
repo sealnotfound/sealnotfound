@@ -313,20 +313,38 @@ const coverKey = slug ? slug.replace(/[^a-zA-Z0-9_-]/g, '-') : '';
     return `${m}:${String(s).padStart(2, '0')}`;
   }
 
-  function hydrateMediaAfterSwap(media: HTMLMediaElement, viaSwap: boolean) {
+  function recreateMediaNode(media: HTMLMediaElement): HTMLMediaElement {
+    const fresh = document.createElement(media.tagName.toLowerCase()) as HTMLMediaElement;
+    for (const attr of Array.from(media.attributes)) {
+      if (attr.name === 'data-media-hydrated') continue;
+      fresh.setAttribute(attr.name, attr.value);
+    }
+    for (const child of Array.from(media.childNodes)) {
+      fresh.appendChild(document.importNode(child, true));
+    }
+    fresh.dataset.mediaHydrated = '1';
+    media.replaceWith(fresh);
+    try {
+      media.pause();
+      media.removeAttribute('src');
+      media.replaceChildren();
+    } catch {}
+    fresh.load();
+    return fresh;
+  }
+
+  function hydrateMediaAfterSwap(media: HTMLMediaElement, viaSwap: boolean): HTMLMediaElement {
     const directSrc = media.getAttribute('src');
     const hasSourceChild = Boolean(media.querySelector('source[src]'));
-    if (!directSrc && !hasSourceChild) return;
-    if (!media.paused || media.currentTime > 0 || (media.error && media.currentSrc)) return;
-    const isStuck =
-      !media.currentSrc ||
-      media.networkState === HTMLMediaElement.NETWORK_EMPTY ||
-      media.networkState === HTMLMediaElement.NETWORK_NO_SOURCE ||
-      (viaSwap && media.readyState === HTMLMediaElement.HAVE_NOTHING && media.networkState === HTMLMediaElement.NETWORK_IDLE);
-    if (isStuck) {
-      if (directSrc) media.src = new URL(directSrc, window.location.href).href;
-      media.load();
+    if (!directSrc && !hasSourceChild) return media;
+    if (!media.paused || media.currentTime > 0) return media;
+    if (viaSwap && media.dataset.mediaHydrated !== '1') {
+      return recreateMediaNode(media);
     }
+    if (media.networkState === HTMLMediaElement.NETWORK_NO_SOURCE && !media.currentSrc) {
+      return recreateMediaNode(media);
+    }
+    return media;
   }
 
   function initBlogPost() {
@@ -342,10 +360,11 @@ const coverKey = slug ? slug.replace(/[^a-zA-Z0-9_-]/g, '-') : '';
     postAc = new AbortController();
     const { signal } = postAc;
 
-    // Re-hydrate <audio> and embedded <video> elements after Astro ViewTransitions DOMParser swaps (WebKit/Firefox)
+    // Recreate <audio> and embedded <video> in the live document after Astro ViewTransitions DOMParser swaps
+    // (prevents Gecko "Failed to open channel", WebKit NETWORK_NO_SOURCE, and Blink URL safety rejections)
     const viaSwap = Boolean((window as unknown as { __sealSwapped?: boolean }).__sealSwapped);
-    activeMediaEls = Array.from(articleEl.querySelectorAll<HTMLMediaElement>('audio, video'));
-    activeMediaEls.forEach(media => hydrateMediaAfterSwap(media, viaSwap));
+    activeMediaEls = Array.from(articleEl.querySelectorAll<HTMLMediaElement>('audio, video'))
+      .map(media => hydrateMediaAfterSwap(media, viaSwap));
 
     // 1. Collect headings BEFORE injecting '#' copy-link anchor buttons
     const rawHeadings = Array.from(articleEl.querySelectorAll<HTMLHeadingElement>('.prose h2, .prose h3'));
