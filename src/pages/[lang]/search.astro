@@ -2,7 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { readingTime } from '@/utils/readingTime';
-import { useTranslations, type Lang } from '@/i18n/index';
+import { useTranslations, formatDate, type Lang } from '@/i18n/index';
 
 export async function getStaticPaths() {
   return (['ru', 'uk', 'de'] as Lang[]).map(lang => ({ params: { lang } }));
@@ -21,8 +21,8 @@ const posts = (await getCollection('blog'))
     description: p.data.description ?? '',
     tags: p.data.tags,
     heroImage: p.data.heroImage ?? '',
-    date: p.data.pubDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-    readTime: readingTime(p.body),
+    date: formatDate(p.data.pubDate, lang),
+    readTime: readingTime(p.body, lang),
     base,
   }));
 
@@ -30,7 +30,7 @@ const totalStr = t('search.total', { n: posts.length });
 const filteredStr = t('search.filtered', { n: 0, total: posts.length });
 ---
 
-<BaseLayout title={t('search.title')}>
+<BaseLayout title={t('search.title')} wide>
   <h1 class="text-2xl font-bold mb-6 text-zinc-900 dark:text-zinc-100">{t('search.title')}</h1>
 
   <div class="relative mb-8">
@@ -56,21 +56,25 @@ const filteredStr = t('search.filtered', { n: 0, total: posts.length });
     const tags = post.tags.length
       ? `<div class="flex flex-wrap gap-1.5 mb-2">${post.tags.map(tag => `<a href="${post.base}/tags/${tag}" class="relative z-20 text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">${tag}</a>`).join('')}</div>`
       : '';
+    const isLightChart = post.heroImage && (post.heroImage.endsWith('.svg') || post.heroImage.includes('monte-carlo-trading-'));
+    const imgClass = isLightChart
+      ? 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 dark:brightness-[0.86] dark:contrast-[1.04]'
+      : 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-300';
     const image = post.heroImage
-      ? `<img src="${post.heroImage}" alt="${post.title.replace(/<[^>]+>/g,'')}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />`
+      ? `<img src="${post.heroImage}" alt="${post.title.replace(/<[^>]+>/g,'')}" class="${imgClass}" />`
       : `<div class="w-full h-full flex items-center justify-center"><span class="font-mono text-4xl text-zinc-300 dark:text-zinc-600">S</span></div>`;
     const desc = post.description ? `<p class="text-zinc-500 dark:text-zinc-400 text-sm line-clamp-2">${post.description}</p>` : '';
     return `
-      <div class="group relative flex flex-col rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors bg-white dark:bg-zinc-900">
+      <div class="spotlight-card group relative flex flex-col rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors bg-white dark:bg-zinc-900">
         <a href="${post.base}/blog/${post.slug}" class="absolute inset-0 z-10" aria-label="${post.title.replace(/<[^>]+>/g,'')}"></a>
         <div class="w-full h-44 overflow-hidden bg-zinc-100 dark:bg-zinc-800">${image}</div>
         <div class="relative p-4 flex flex-col flex-1">
           ${tags}
-          <h2 class="font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors leading-snug mb-1">${post.title}</h2>
+          <h2 class="font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors leading-snug mb-1.5">${post.title}</h2>
           ${desc}
-          <div class="flex items-center justify-between mt-auto pt-3">
-            <p class="text-zinc-400 dark:text-white text-xs font-mono">${post.date}</p>
-            <span class="text-zinc-400 dark:text-white text-xs">${post.readTime}</span>
+          <div class="flex items-center justify-between mt-auto pt-3 text-xs text-zinc-400 dark:text-zinc-400">
+            <span class="font-mono">${post.date}</span>
+            <span>${post.readTime}</span>
           </div>
         </div>
       </div>`;

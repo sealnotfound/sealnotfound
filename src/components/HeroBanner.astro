@@ -1,0 +1,367 @@
+---
+import { useTranslations, type Lang } from '@/i18n/index';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const heroFlakes = [
+  { left: '8%', size: '2px', dur: '13s', delay: '-2s', op: '0.35' },
+  { left: '19%', size: '3px', dur: '16s', delay: '-9s', op: '0.30' },
+  { left: '31%', size: '2px', dur: '11s', delay: '-5s', op: '0.40' },
+  { left: '44%', size: '2.5px', dur: '15s', delay: '-12s', op: '0.28' },
+  { left: '56%', size: '2px', dur: '12s', delay: '-3s', op: '0.36' },
+  { left: '67%', size: '3px', dur: '17s', delay: '-8s', op: '0.32' },
+  { left: '78%', size: '2px', dur: '14s', delay: '-1s', op: '0.38' },
+  { left: '88%', size: '2.5px', dur: '16s', delay: '-11s', op: '0.30' },
+  { left: '94%', size: '2px', dur: '12s', delay: '-6s', op: '0.34' },
+];
+
+const quipsByLang: Record<Lang, string[]> = {
+  en: [
+    'Santa rally: pending confirmation.',
+    'Keep stops tight, ice ahead.',
+    '404: bear market not found.',
+    'Zero slippage in fresh snow.',
+  ],
+  ru: [
+    'Санта-ралли: ждём подтверждения.',
+    'Стопы покороче — гололёд.',
+    '404: медвежий рынок не найден.',
+    'Нулевое проскальзывание по снегу.',
+  ],
+  uk: [
+    'Санта-ралі: чекаємо підтвердження.',
+    'Стопи коротші — ожеледиця.',
+    '404: ведмежий ринок не знайдено.',
+    'Нульове прослизання по снігу.',
+  ],
+  de: [
+    'Santa-Rally: Bestätigung ausstehend.',
+    'Stops eng halten — Glatteis.',
+    '404: Bärenmarkt nicht gefunden.',
+    'Kein Slippage im Neuschnee.',
+  ],
+};
+
+const quips = quipsByLang[lang] ?? quipsByLang.en;
+
+const eras = [
+  { id: 'winter', color: '#4f9075', label: t('hero.era_winter') },
+  { id: 'summer', color: '#974969', label: t('hero.era_summer') },
+  { id: 'pirate', color: '#2d6da3', label: t('hero.era_pirate') },
+  { id: 'spring', color: '#e8548a', label: t('hero.era_spring') },
+] as const;
+---
+
+<section class="hero-banner relative mb-10 rounded-2xl overflow-hidden">
+  <!-- Subtle snow inside hero (winter era only) -->
+  <div class="hero-snow pointer-events-none absolute inset-0 overflow-hidden z-0" aria-hidden="true">
+    {heroFlakes.map(f => (
+      <span
+        class="hero-flake"
+        style={`left:${f.left};width:${f.size};height:${f.size};animation-duration:${f.dur};animation-delay:${f.delay};opacity:${f.op};`}
+      ></span>
+    ))}
+  </div>
+
+  <div class="relative z-10 px-4 py-6 sm:px-8 sm:py-10">
+    <div class="flex items-center gap-4 sm:gap-5">
+      <div class="relative shrink-0">
+        <button
+          id="hero-avatar-btn"
+          type="button"
+          aria-label={t('hero.avatar_action')}
+          title={t('hero.avatar_action')}
+          class="hero-avatar-btn relative block w-20 h-20 rounded-full overflow-hidden border-4 border-white/40 shadow-lg bg-white/20 cursor-pointer transition-transform duration-200 hover:scale-[1.04] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+        >
+          <img
+            id="hero-avatar-img"
+            src="/avatars/avatarNewYear.jpg"
+            alt="Seal avatar"
+            class="w-full h-full object-cover"
+            onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\'font-size:2rem;line-height:5rem;display:block;text-align:center\'>🦭</span>'"
+          />
+        </button>
+        <div id="hero-burst-layer" class="pointer-events-none absolute inset-0 overflow-visible" aria-hidden="true"></div>
+      </div>
+
+      <div class="relative min-w-0">
+        <h1 class="text-2xl sm:text-3xl font-bold text-white drop-shadow font-mono tracking-tight notranslate" translate="no">Seal</h1>
+        <p class="hero-bio text-white/95 text-sm mt-1 max-w-sm">{t('home.bio')}</p>
+        <p
+          id="hero-quip"
+          data-quips={JSON.stringify(quips)}
+          aria-live="polite"
+          class="hero-quip pointer-events-none absolute left-0 top-full z-20 mt-1.5 max-w-[230px] sm:max-w-none sm:whitespace-nowrap rounded-full bg-black/45 backdrop-blur-sm px-2.5 py-0.5 text-[11px] font-mono text-white/95 opacity-0 transition-opacity duration-300"
+        ></p>
+      </div>
+    </div>
+
+    <!-- Single quiet glass pill: snowfall toggle + historical era wardrobe -->
+    <div class="mt-3 flex justify-end sm:mt-0 sm:absolute sm:right-4 sm:bottom-3">
+      <div class="inline-flex items-center gap-1.5 rounded-full bg-black/20 backdrop-blur-sm border border-white/15 px-2 py-1">
+        <button
+          type="button"
+          id="hero-snow-btn"
+          aria-label={t('hero.snow')}
+          title={t('hero.snow')}
+          aria-pressed="false"
+          class="snow-toggle-btn inline-flex items-center justify-center w-5 h-5 rounded-full text-white/75 hover:text-white transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-300"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="2" x2="12" y2="22"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/>
+            <line x1="19.1" y1="4.9" x2="4.9" y2="19.1"/>
+          </svg>
+        </button>
+
+        <span class="w-px h-3 bg-white/20" aria-hidden="true"></span>
+
+        <div class="inline-flex items-center gap-1.5" role="group" aria-label="Theme era">
+          {eras.map(era => (
+            <button
+              type="button"
+              data-era-btn={era.id}
+              aria-label={era.label}
+              title={era.label}
+              aria-pressed="false"
+              class="era-dot w-3 h-3 rounded-full border border-white/40 transition-transform duration-150 hover:scale-125 focus:outline-none focus-visible:ring-1 focus-visible:ring-white"
+              style={`background-color:${era.color};`}
+            ></button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    const era = document.documentElement.dataset.era || 'winter';
+    const avatars = {
+      winter: '/avatars/avatarNewYear.jpg',
+      summer: '/avatars/avatarSummer.png',
+      pirate: '/avatars/avatarPirate.jpg',
+      spring: '/avatars/avatarApril26.jpg',
+    };
+    if (era !== 'winter' && avatars[era]) {
+      const img = document.getElementById('hero-avatar-img');
+      if (img) img.setAttribute('src', avatars[era]);
+    }
+  })();
+</script>
+
+<style>
+  /* Winter era (light mode: daytime transparent cottage windows) */
+  .hero-banner {
+    background-color: #3d7970;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='104' viewBox='0 0 112 104'%3E%3Cg fill='%23153d30' fill-opacity='0.30'%3E%3Cg transform='translate(15 12) scale(1.1)'%3E%3Cpath d='M1.8 11.4L5.5 8.1V4.8h2.6v1.1L12 2.5l10.2 8.9-1.3 1.5L12 5.2l-8.9 7.7z'/%3E%3Cpath fill-rule='evenodd' d='M12 6.7L19 12.8V20.7Q19 21.4 18.2 21.4Q12 20.1 5.8 21.4Q5 21.4 5 20.7V12.8ZM8.8 12.5h2.6v2.6H8.8zM12.6 12.5h2.6v2.6h-2.6zM8.8 16.3h2.6v2.6H8.8zM12.6 16.3h2.6v2.6h-2.6z'/%3E%3C/g%3E%3Cg transform='translate(71 64) scale(1.1)'%3E%3Cpath d='M1.8 11.4L5.5 8.1V4.8h2.6v1.1L12 2.5l10.2 8.9-1.3 1.5L12 5.2l-8.9 7.7z'/%3E%3Cpath fill-rule='evenodd' d='M12 6.7L19 12.8V20.7Q19 21.4 18.2 21.4Q12 20.1 5.8 21.4Q5 21.4 5 20.7V12.8ZM8.8 12.5h2.6v2.6H8.8zM12.6 12.5h2.6v2.6h-2.6zM8.8 16.3h2.6v2.6H8.8zM12.6 16.3h2.6v2.6h-2.6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+      radial-gradient(ellipse 58% 125% at 50% 48%, #5b9879 0%, #4b8774 52%, #3d7970 92%);
+    background-repeat: repeat, no-repeat;
+    background-size: 112px 104px, 100% 100%;
+    background-position: 0 0, center;
+  }
+
+  /* Winter era (dark mode: half the cottages glow warm amber at dusk) */
+  :global(html.dark[data-era="winter"]) .hero-banner {
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='104' viewBox='0 0 224 104'%3E%3Cg transform='translate(15 12) scale(1.1)'%3E%3Ccircle cx='12' cy='15.7' r='6.2' fill='%23fbbf24' fill-opacity='0.18'/%3E%3Cg fill='%23153d30' fill-opacity='0.34'%3E%3Cpath d='M1.8 11.4L5.5 8.1V4.8h2.6v1.1L12 2.5l10.2 8.9-1.3 1.5L12 5.2l-8.9 7.7z'/%3E%3Cpath fill-rule='evenodd' d='M12 6.7L19 12.8V20.7Q19 21.4 18.2 21.4Q12 20.1 5.8 21.4Q5 21.4 5 20.7V12.8ZM8.8 12.5h2.6v2.6H8.8zM12.6 12.5h2.6v2.6h-2.6zM8.8 16.3h2.6v2.6H8.8zM12.6 16.3h2.6v2.6h-2.6z'/%3E%3C/g%3E%3Cg fill='%23fde68a' fill-opacity='0.78'%3E%3Crect x='8.8' y='12.5' width='2.6' height='2.6' rx='0.3'/%3E%3Crect x='12.6' y='12.5' width='2.6' height='2.6' rx='0.3'/%3E%3Crect x='8.8' y='16.3' width='2.6' height='2.6' rx='0.3'/%3E%3Crect x='12.6' y='16.3' width='2.6' height='2.6' rx='0.3'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(71 64) scale(1.1)' fill='%23153d30' fill-opacity='0.30'%3E%3Cpath d='M1.8 11.4L5.5 8.1V4.8h2.6v1.1L12 2.5l10.2 8.9-1.3 1.5L12 5.2l-8.9 7.7z'/%3E%3Cpath fill-rule='evenodd' d='M12 6.7L19 12.8V20.7Q19 21.4 18.2 21.4Q12 20.1 5.8 21.4Q5 21.4 5 20.7V12.8ZM8.8 12.5h2.6v2.6H8.8zM12.6 12.5h2.6v2.6h-2.6zM8.8 16.3h2.6v2.6H8.8zM12.6 16.3h2.6v2.6h-2.6z'/%3E%3C/g%3E%3Cg transform='translate(127 12) scale(1.1)' fill='%23153d30' fill-opacity='0.30'%3E%3Cpath d='M1.8 11.4L5.5 8.1V4.8h2.6v1.1L12 2.5l10.2 8.9-1.3 1.5L12 5.2l-8.9 7.7z'/%3E%3Cpath fill-rule='evenodd' d='M12 6.7L19 12.8V20.7Q19 21.4 18.2 21.4Q12 20.1 5.8 21.4Q5 21.4 5 20.7V12.8ZM8.8 12.5h2.6v2.6H8.8zM12.6 12.5h2.6v2.6h-2.6zM8.8 16.3h2.6v2.6H8.8zM12.6 16.3h2.6v2.6h-2.6z'/%3E%3C/g%3E%3Cg transform='translate(183 64) scale(1.1)'%3E%3Ccircle cx='12' cy='15.7' r='6.2' fill='%23fbbf24' fill-opacity='0.18'/%3E%3Cg fill='%23153d30' fill-opacity='0.34'%3E%3Cpath d='M1.8 11.4L5.5 8.1V4.8h2.6v1.1L12 2.5l10.2 8.9-1.3 1.5L12 5.2l-8.9 7.7z'/%3E%3Cpath fill-rule='evenodd' d='M12 6.7L19 12.8V20.7Q19 21.4 18.2 21.4Q12 20.1 5.8 21.4Q5 21.4 5 20.7V12.8ZM8.8 12.5h2.6v2.6H8.8zM12.6 12.5h2.6v2.6h-2.6zM8.8 16.3h2.6v2.6H8.8zM12.6 16.3h2.6v2.6h-2.6z'/%3E%3C/g%3E%3Cg fill='%23fde68a' fill-opacity='0.78'%3E%3Crect x='8.8' y='12.5' width='2.6' height='2.6' rx='0.3'/%3E%3Crect x='12.6' y='12.5' width='2.6' height='2.6' rx='0.3'/%3E%3Crect x='8.8' y='16.3' width='2.6' height='2.6' rx='0.3'/%3E%3Crect x='12.6' y='16.3' width='2.6' height='2.6' rx='0.3'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+      radial-gradient(ellipse 58% 125% at 50% 48%, #5b9879 0%, #4b8774 52%, #3d7970 92%);
+    background-size: 224px 104px, 100% 100%;
+  }
+
+  /* Historical Summer era */
+  :global(html[data-era="summer"]) .hero-banner {
+    background-color: #974969;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Ctext x='8' y='28' font-size='18' opacity='0.25'%3E%F0%9F%8C%B4%3C/text%3E%3Ctext x='44' y='60' font-size='16' opacity='0.2'%3E%F0%9F%8C%BA%3C/text%3E%3Ctext x='2' y='68' font-size='13' opacity='0.18'%3E%F0%9F%8C%B4%3C/text%3E%3Ctext x='56' y='22' font-size='14' opacity='0.2'%3E%E2%98%80%EF%B8%8F%3C/text%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 80px 80px;
+    background-position: 0 0;
+  }
+
+  /* Historical Pirate era */
+  :global(html[data-era="pirate"]) .hero-banner {
+    background-color: #2d6da3;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Ctext x='8' y='28' font-size='18' opacity='0.25'%3E%E2%9B%B5%3C/text%3E%3Ctext x='44' y='60' font-size='16' opacity='0.2'%3E%E2%9A%93%3C/text%3E%3Ctext x='2' y='68' font-size='13' opacity='0.18'%3E%E2%9B%B5%3C/text%3E%3Ctext x='56' y='22' font-size='14' opacity='0.2'%3E%E2%9A%93%3C/text%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 80px 80px;
+    background-position: 0 0;
+  }
+
+  /* Historical Spring era */
+  :global(html[data-era="spring"]) .hero-banner {
+    background-color: #e8548a;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Ctext x='8' y='28' font-size='18' opacity='0.25'%3E%F0%9F%8C%B8%3C/text%3E%3Ctext x='44' y='60' font-size='16' opacity='0.2'%3E%F0%9F%8C%B7%3C/text%3E%3Ctext x='2' y='68' font-size='13' opacity='0.18'%3E%E2%9C%BF%3C/text%3E%3Ctext x='56' y='22' font-size='14' opacity='0.2'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 80px 80px;
+    background-position: 0 0;
+  }
+
+  .hero-bio {
+    text-shadow: 0 1px 2px rgba(18, 48, 39, 0.35);
+  }
+
+  /* Gentle snow strictly inside hero (winter era only) */
+  :global(html:not([data-era="winter"])) .hero-snow {
+    display: none;
+  }
+  .hero-flake {
+    position: absolute;
+    top: -6px;
+    border-radius: 9999px;
+    background: #ffffff;
+    animation: hero-snow-fall linear infinite;
+  }
+  @keyframes hero-snow-fall {
+    0% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(8px, 95px, 0); }
+    100% { transform: translate3d(-4px, 195px, 0); }
+  }
+
+  /* Active states inside glass pill */
+  .era-dot[aria-pressed="true"] {
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.95);
+    transform: scale(1.15);
+  }
+  .snow-toggle-btn[aria-pressed="true"] {
+    color: #fde68a;
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  /* Avatar snow-globe wobble & burst */
+  .hero-avatar-btn.is-shaking {
+    animation: snow-globe-wobble 460ms ease-in-out;
+  }
+  @keyframes snow-globe-wobble {
+    0%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(-7deg) scale(1.04); }
+    45% { transform: rotate(6deg) scale(1.04); }
+    70% { transform: rotate(-4deg); }
+    85% { transform: rotate(2deg); }
+  }
+  :global(.hero-burst-dot) {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 9999px;
+    pointer-events: none;
+    animation: burst-out 680ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+  @keyframes burst-out {
+    0% { transform: translate(-50%, -50%) translate(0, 0) scale(1); opacity: 0.95; }
+    100% { transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-flake { display: none; }
+    .hero-avatar-btn.is-shaking { animation: none; }
+  }
+</style>
+
+<script>
+  const avatarMap: Record<string, string> = {
+    winter: '/avatars/avatarNewYear.jpg',
+    summer: '/avatars/avatarSummer.png',
+    pirate: '/avatars/avatarPirate.jpg',
+    spring: '/avatars/avatarApril26.jpg',
+  };
+
+  const root = document.documentElement;
+  const avatarImg = document.getElementById('hero-avatar-img') as HTMLImageElement | null;
+  const eraButtons = document.querySelectorAll<HTMLButtonElement>('[data-era-btn]');
+  const snowBtn = document.getElementById('hero-snow-btn') as HTMLButtonElement | null;
+
+  const syncEraUI = () => {
+    const current = root.dataset.era || 'winter';
+    eraButtons.forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.eraBtn === current));
+    });
+    if (avatarImg && avatarMap[current] && avatarImg.getAttribute('src') !== avatarMap[current]) {
+      avatarImg.setAttribute('src', avatarMap[current]);
+    }
+  };
+
+  eraButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.eraBtn;
+      if (!next || !avatarMap[next]) return;
+      root.dataset.era = next;
+      localStorage.setItem('seal-era', next);
+      syncEraUI();
+    });
+  });
+
+  const syncSnowUI = () => {
+    const on = root.dataset.snow === 'on';
+    snowBtn?.setAttribute('aria-pressed', String(on));
+  };
+
+  snowBtn?.addEventListener('click', () => {
+    const next = root.dataset.snow === 'on' ? 'off' : 'on';
+    root.dataset.snow = next;
+    localStorage.setItem('seal-snow', next);
+    syncSnowUI();
+    window.dispatchEvent(new CustomEvent('seal:snow-change'));
+  });
+
+  syncEraUI();
+  syncSnowUI();
+
+  // Interactive snow globe click on avatar
+  const avatarBtn = document.getElementById('hero-avatar-btn');
+  const burstLayer = document.getElementById('hero-burst-layer');
+  const quipEl = document.getElementById('hero-quip');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let quipIdx = 0;
+  let quipTimer: number | null = null;
+
+  avatarBtn?.addEventListener('click', () => {
+    if (!reducedMotion.matches) {
+      avatarBtn.classList.remove('is-shaking');
+      void avatarBtn.offsetWidth;
+      avatarBtn.classList.add('is-shaking');
+
+      if (burstLayer) {
+        const colors = ['#ffffff', '#fde68a', '#bae6fd', '#a7f3d0'];
+        for (let i = 0; i < 12; i++) {
+          const dot = document.createElement('span');
+          dot.className = 'hero-burst-dot';
+          const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.3;
+          const dist = 42 + Math.random() * 24;
+          dot.style.setProperty('--dx', `${Math.round(Math.cos(angle) * dist)}px`);
+          dot.style.setProperty('--dy', `${Math.round(Math.sin(angle) * dist)}px`);
+          dot.style.background = colors[i % colors.length];
+          burstLayer.appendChild(dot);
+          window.setTimeout(() => dot.remove(), 700);
+        }
+      }
+    }
+
+    if (quipEl) {
+      try {
+        const list = JSON.parse(quipEl.dataset.quips || '[]') as string[];
+        if (list.length) {
+          quipEl.textContent = list[quipIdx % list.length];
+          quipIdx += 1;
+          quipEl.classList.remove('opacity-0');
+          quipEl.classList.add('opacity-100');
+          if (quipTimer) window.clearTimeout(quipTimer);
+          quipTimer = window.setTimeout(() => {
+            quipEl.classList.remove('opacity-100');
+            quipEl.classList.add('opacity-0');
+          }, 2600);
+        }
+      } catch {
+        // ignore
+      }
+    }
+  });
+</script>

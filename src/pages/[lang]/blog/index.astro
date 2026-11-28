@@ -2,10 +2,9 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import BlogCard from '@/components/BlogCard.astro';
 import { getCollection } from 'astro:content';
-import { useTranslations, type Lang } from '@/i18n/index';
+import { useTranslations, getMonthNames, type Lang } from '@/i18n/index';
 
 export async function getStaticPaths() {
-  const all = await getCollection('blog');
   const langs = ['ru', 'uk', 'de'] as Lang[];
   return langs.map(lang => ({ params: { lang } }));
 }
@@ -19,11 +18,10 @@ const posts = (await getCollection('blog'))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
 const years = [...new Set(posts.map(p => p.data.pubDate.getFullYear()))].sort((a, b) => b - a);
-
-const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const monthNames = getMonthNames(lang);
 ---
 
-<BaseLayout title={t('blog.title')}>
+<BaseLayout title={t('blog.title')} wide>
   <h1 class="text-2xl font-bold mb-6 text-zinc-900 dark:text-zinc-100">{t('blog.title')}</h1>
 
   <div class="flex flex-wrap items-center gap-2 mb-8">
@@ -42,7 +40,7 @@ const monthNames = ['January','February','March','April','May','June','July','Au
 
     <select id="month-select"
       class="text-xs font-medium px-3 py-1.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 focus:outline-none focus:border-amber-400 dark:focus:border-amber-500 transition-colors">
-      <option value="all">All months</option>
+      <option value="all">{t('blog.all_months')}</option>
       {monthNames.map((name, i) => (
         <option value={i + 1}>{name}</option>
       ))}
@@ -54,7 +52,7 @@ const monthNames = ['January','February','March','April','May','June','July','Au
   ) : (
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="cards-grid">
       {posts.map(post => (
-        <BlogCard post={post} href={`${base}/blog/${post.slug.replace(`${lang}/`, '')}`} tagBase={`${base}/tags/`} />
+        <BlogCard post={post} href={`${base}/blog/${post.slug.replace(`${lang}/`, '')}`} tagBase={`${base}/tags/`} lang={lang} />
       ))}
     </div>
   )}

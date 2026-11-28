@@ -1,0 +1,94 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 // SEAL_NOT_FOUND">
+  <section class="py-12 sm:py-20 flex flex-col items-center text-center">
+    <div class="w-40 h-40 sm:w-48 sm:h-48 mb-6 flex items-center justify-center">
+      <img
+        src="/icons/icon-512.jpg"
+        alt="Seal not found"
+        class="w-full h-full object-contain brightness-110 contrast-125 mix-blend-multiply dark:invert dark:brightness-110 dark:contrast-125 dark:mix-blend-screen select-none"
+      />
+    </div>
+
+    <p class="font-mono text-xs sm:text-sm uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-2">
+      404 // SEAL_NOT_FOUND
+    </p>
+
+    <h1 id="nf-title" class="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100 mb-3">
+      This page slipped under the ice.
+    </h1>
+
+    <p id="nf-desc" class="text-sm sm:text-base text-zinc-500 dark:text-zinc-400 max-w-md mb-8">
+      The link may be outdated or moved. Head back to the front page or browse all notes.
+    </p>
+
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <a
+        id="nf-home"
+        href="/"
+        class="px-4 py-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-medium hover:opacity-90 transition-opacity"
+      >
+        Home
+      </a>
+      <a
+        id="nf-articles"
+        href="/blog"
+        class="px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 text-sm font-medium hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors"
+      >
+        Articles
+      </a>
+      <a
+        id="nf-search"
+        href="/search"
+        class="px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 text-sm font-medium hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors"
+      >
+        Search
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    const match = window.location.pathname.match(/^\/(ru|uk|de)(\/|$)/);
+    if (!match) return;
+    const lang = match[1];
+    const copy = {
+      ru: {
+        title: 'Страница ушла под лёд.',
+        desc: 'Ссылка могла устареть или переехать. Вернитесь на главную или откройте список статей.',
+        home: 'Главная',
+        articles: 'Статьи',
+        search: 'Поиск',
+      },
+      uk: {
+        title: 'Сторінка пішла під кригу.',
+        desc: 'Посилання могло застаріти або переїхати. Поверніться на головну або відкрийте список статей.',
+        home: 'Головна',
+        articles: 'Статті',
+        search: 'Пошук',
+      },
+      de: {
+        title: 'Diese Seite ist unter das Eis gerutscht.',
+        desc: 'Der Link ist möglicherweise veraltet oder verschoben. Zurück zur Startseite oder zu allen Artikeln.',
+        home: 'Start',
+        articles: 'Artikel',
+        search: 'Suche',
+      },
+    }[lang];
+    if (!copy) return;
+    document.documentElement.lang = lang;
+    const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+    const setHref = (id, href) => { const el = document.getElementById(id); if (el) el.setAttribute('href', href); };
+    setText('nf-title', copy.title);
+    setText('nf-desc', copy.desc);
+    setText('nf-home', copy.home);
+    setText('nf-articles', copy.articles);
+    setText('nf-search', copy.search);
+    setHref('nf-home', `/${lang}/`);
+    setHref('nf-articles', `/${lang}/blog`);
+    setHref('nf-search', `/${lang}/search`);
+  })();
+</script>

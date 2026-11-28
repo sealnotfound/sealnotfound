@@ -2,23 +2,25 @@
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import '@/styles/global.css';
-import { getLangFromUrl, useTranslations, type Lang } from '@/i18n/index';
+import { getLangFromUrl, useTranslations } from '@/i18n/index';
 
 interface Props {
   title: string;
   description?: string;
   image?: string;
+  wide?: boolean;
 }
 
-const { title, description, image } = Astro.props;
+const { title, description, image, wide = false } = Astro.props;
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const canonicalUrl = new URL(Astro.url.pathname, 'https://sealnotfound.com').href;
 const ogImage = image ? new URL(image, 'https://sealnotfound.com').href : 'https://sealnotfound.com/icons/icon-512.jpg';
+const mainWidthClass = wide ? 'max-w-4xl' : 'max-w-3xl';
 ---
 
 <!doctype html>
-<html lang={lang} class="dark">
+<html lang={lang} class="dark" data-era="winter" data-snow="off">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -39,19 +41,121 @@ const ogImage = image ? new URL(image, 'https://sealnotfound.com').href : 'https
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <title>{title} — Seal</title>
     <script is:inline>
-      const saved = localStorage.getItem('theme');
-      if (saved === 'light') {
-        document.documentElement.classList.remove('dark');
-      } else {
-        document.documentElement.classList.add('dark');
-      }
+      (function () {
+        const root = document.documentElement;
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light') {
+          root.classList.remove('dark');
+        } else {
+          root.classList.add('dark');
+        }
+        const savedEra = localStorage.getItem('seal-era');
+        if (savedEra === 'winter' || savedEra === 'summer' || savedEra === 'pirate' || savedEra === 'spring') {
+          root.dataset.era = savedEra;
+        } else {
+          root.dataset.era = 'winter';
+        }
+        const savedSnow = localStorage.getItem('seal-snow');
+        root.dataset.snow = savedSnow === 'on' ? 'on' : 'off';
+      })();
     </script>
   </head>
   <body class="bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 min-h-screen flex flex-col transition-colors duration-200 overflow-x-hidden">
     <Header />
-    <main class="flex-1 max-w-3xl mx-auto w-full px-5 py-6 sm:py-12">
+    <main class={`flex-1 ${mainWidthClass} mx-auto w-full px-5 py-6 sm:py-12`}>
       <slot />
     </main>
     <Footer />
+    <canvas id="global-snow-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-40 hidden" aria-hidden="true"></canvas>
+
+    <script>
+      // Delegated spotlight border glow for dark-mode cards (works with dynamic search cards too)
+      document.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || !document.documentElement.classList.contains('dark')) return;
+        const target = e.target instanceof Element ? e.target.closest<HTMLElement>('.spotlight-card') : null;
+        if (!target) return;
+        const rect = target.getBoundingClientRect();
+        target.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        target.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      }, { passive: true });
+
+      // Global optional gentle snowfall ("Blizzard" toggle)
+      const canvas = document.getElementById('global-snow-canvas') as HTMLCanvasElement | null;
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let rafId: number | null = null;
+        let flakes: Array<{ x: number; y: number; r: number; vy: number; vx: number; drift: number; a: number }> = [];
+
+        const resize = () => {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(window.innerWidth * dpr);
+          canvas.height = Math.floor(window.innerHeight * dpr);
+          ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+
+        const seedFlakes = () => {
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          const count = Math.min(48, Math.max(24, Math.floor(w / 28)));
+          flakes = Array.from({ length: count }, () => ({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 1.1 + Math.random() * 1.9,
+            vy: 0.35 + Math.random() * 0.75,
+            vx: -0.2 + Math.random() * 0.4,
+            drift: Math.random() * Math.PI * 2,
+            a: 0.25 + Math.random() * 0.4,
+          }));
+        };
+
+        const tick = () => {
+          if (!ctx) return;
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          const isDark = document.documentElement.classList.contains('dark');
+          ctx.clearRect(0, 0, w, h);
+          for (const f of flakes) {
+            f.drift += 0.012;
+            f.y += f.vy;
+            f.x += f.vx + Math.sin(f.drift) * 0.3;
+            if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
+            if (f.x > w + 6) f.x = -6;
+            if (f.x < -6) f.x = w + 6;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = isDark
+              ? `rgba(226, 232, 240, ${f.a})`
+              : `rgba(100, 116, 139, ${f.a * 0.55})`;
+            ctx.fill();
+          }
+          rafId = requestAnimationFrame(tick);
+        };
+
+        const syncSnow = () => {
+          const active = document.documentElement.dataset.snow === 'on' && !reducedMotion.matches;
+          if (active) {
+            canvas.classList.remove('hidden');
+            resize();
+            if (!flakes.length) seedFlakes();
+            if (rafId === null) rafId = requestAnimationFrame(tick);
+          } else {
+            canvas.classList.add('hidden');
+            if (rafId !== null) {
+              cancelAnimationFrame(rafId);
+              rafId = null;
+            }
+            ctx?.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        };
+
+        window.addEventListener('resize', () => {
+          if (document.documentElement.dataset.snow === 'on') resize();
+        }, { passive: true });
+        reducedMotion.addEventListener('change', syncSnow);
+        window.addEventListener('seal:snow-change', syncSnow);
+        syncSnow();
+      }
+    </script>
   </body>
 </html>
